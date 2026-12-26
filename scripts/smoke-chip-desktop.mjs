@@ -39,6 +39,7 @@ const record = (name) => {
 const env = {
     ...process.env,
     CHIP_DRAW_USER_DATA_DIR: profile,
+    CHIP_DRAW_LIBRARY_DIR: path.join(profile, "libraries"),
     NEXT_TELEMETRY_DISABLED: "1",
 }
 delete env.ELECTRON_RUN_AS_NODE
@@ -236,7 +237,7 @@ try {
     await expect.poll(() => requests.length).toBe(5)
     record("manual native move and conversational inspect/patch preserve edits")
 
-    const saved = path.join(output, `desktop-hbm-tsv-${Date.now()}.drawio`)
+    const saved = path.join(profile, "desktop-hbm-tsv.drawio")
     // Only the test replaces the native save picker; production asks the user.
     await application.evaluate(({ dialog }, target) => {
         const original = dialog.showSaveDialog
@@ -325,6 +326,48 @@ try {
     await page.evaluate(() =>
         localStorage.setItem("chip-desktop-relaunch-check", "retained"),
     )
+    await page.getByTestId("new-chat-button").click()
+    const unsent = "Restore after a full desktop restart"
+    await page
+        .locator('[data-testid="chat-input"]:visible')
+        .first()
+        .fill(unsent)
+    await expect
+        .poll(() =>
+            page.evaluate(async () => {
+                if (
+                    !(await indexedDB.databases()).some(
+                        (db) => db.name === "chip-ai-draw-drafts",
+                    )
+                )
+                    return []
+                return new Promise((resolve, reject) => {
+                    const open = indexedDB.open("chip-ai-draw-drafts", 1)
+                    open.onerror = () => reject(open.error)
+                    open.onsuccess = () => {
+                        const db = open.result
+                        if (!db.objectStoreNames.contains("drafts")) {
+                            db.close()
+                            resolve([])
+                            return
+                        }
+                        const req = db
+                            .transaction("drafts")
+                            .objectStore("drafts")
+                            .getAll()
+                        req.onsuccess = () =>
+                            resolve(
+                                req.result
+                                    .filter((d) => d.id.startsWith("new/"))
+                                    .map((d) => d.text),
+                            )
+                        req.onerror = () => reject(req.error)
+                        db.close()
+                    }
+                })
+            }),
+        )
+        .toContain(unsent)
     await page.request.get(`${new URL(page.url()).origin}/api/config`)
     await application.close()
     application = null
@@ -334,6 +377,20 @@ try {
             localStorage.getItem("chip-desktop-relaunch-check"),
         ),
         "retained",
+    )
+    await page
+        .getByRole("button", { name: "Chat history", exact: true })
+        .first()
+        .click()
+    const list = page.getByTestId("session-list")
+    await expect(list).toBeVisible()
+    const draft = page.getByTestId("recover-draft").filter({ hasText: unsent })
+    await draft.click()
+    const editor = page.locator('[data-testid="chat-input"]:visible').first()
+    await expect(editor).toHaveValue(unsent)
+    await editor.fill("")
+    record(
+        "unsent text survives a full exit and is recoverable from chat history",
     )
     const reopenedModels = await (
         await page.request.get(
@@ -427,5 +484,14 @@ try {
     }
     throw error
 } finally {
-    await application?.close()
+    try {
+        await application?.close()
+    } finally {
+        fs.rmSync(profile, {
+            recursive: true,
+            force: true,
+            maxRetries: 8,
+            retryDelay: 200,
+        })
+    }
 }

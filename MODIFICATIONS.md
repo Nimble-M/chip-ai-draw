@@ -18,6 +18,7 @@ The following files were changed or replaced for Chip AI Draw. This list also id
 - `app/[lang]/about/page.tsx`
 - `app/[lang]/about/texts.ts`
 - `app/[lang]/admin/layout.tsx`
+- `app/[lang]/admin/page.tsx`
 - `app/[lang]/docs/[[...slug]]/page.tsx`
 - `app/[lang]/gallery/page.tsx`
 - `app/[lang]/gallery/texts.ts`
@@ -26,8 +27,10 @@ The following files were changed or replaced for Chip AI Draw. This list also id
 - `app/[lang]/not-found.tsx`
 - `app/[lang]/page.tsx`
 - `app/api/chat/route.ts`
+- `app/api/parse-url/route.ts`
 - `app/favicon.ico`
 - `app/manifest.ts`
+- `biome.json`
 - `components/canvas/selection-ask.tsx`
 - `components/chat/chat-engine.tsx`
 - `components/chat/chat-panel.tsx`
@@ -175,6 +178,7 @@ The following files were changed or replaced for Chip AI Draw. This list also id
 - `packages/mcp-server/src/shape-library.ts`
 - `packages/mcp-server/tests/custom-instructions.test.ts`
 - `packages/mcp-server/tests/e2e/shell.spec.ts`
+- `packages/mcp-server/tests/multi-page.test.ts`
 - `packages/mcp-server/tests/persistence.test.ts`
 - `packages/mcp-server/tests/server-wiring.test.ts`
 - `packages/mcp-server/tsconfig.json`
@@ -196,6 +200,7 @@ The following files were changed or replaced for Chip AI Draw. This list also id
 - `tests/e2e/lib/fixtures.ts`
 - `tests/e2e/smoke.spec.ts`
 - `tests/e2e/workspace.spec.ts`
+- `tests/unit/admin-settings.test.ts`
 - `tests/unit/ai-providers-credentials.test.ts`
 - `tests/unit/canvas-import-boundary.test.ts`
 - `tests/unit/chat-route-diagram.test.ts`

@@ -11,12 +11,13 @@ const env = {
     NEXT_TELEMETRY_DISABLED: "1",
 }
 delete env.ELECTRON_RUN_AS_NODE
-const app = await electron.launch({
-    executablePath: path.resolve(process.argv[2]),
-    env,
-    timeout: 90000,
-})
+let app
 try {
+    app = await electron.launch({
+        executablePath: path.resolve(process.argv[2]),
+        env,
+        timeout: 90000,
+    })
     await app.evaluate(({ dialog }) => {
         const state = (globalThis.closeTest = {
             responses: [],
@@ -160,5 +161,11 @@ try {
     await exit
     console.log("PASS discard exits the final dirty window")
 } finally {
-    await app.evaluate(({ app }) => app.exit()).catch(() => {})
+    await app?.evaluate(({ app }) => app.exit()).catch(() => {})
+    await fs.rm(dir, {
+        recursive: true,
+        force: true,
+        maxRetries: 8,
+        retryDelay: 200,
+    })
 }

@@ -1,8 +1,10 @@
 // Modified for Chip AI Draw (2026). See MODIFICATIONS.md.
+
 import { randomUUID } from "node:crypto"
 import { app } from "electron"
 import * as fs from "fs"
 import * as path from "path"
+import { writeJsonAtomic } from "../../lib/atomic-json"
 
 export const USER_LOCALES = ["en", "zh", "ja", "zh-Hant"] as const
 export type UserLocale = (typeof USER_LOCALES)[number]
@@ -26,7 +28,7 @@ function loadConfig(): Record<string, unknown> {
             if (data && typeof data === "object" && !Array.isArray(data)) {
                 return data
             }
-            console.error("Ignoring invalid config file:", data)
+            console.error("Ignoring invalid config file")
         }
     } catch (error) {
         console.error("Failed to load config file:", error)
@@ -54,11 +56,7 @@ export function setUserLocale(locale: UserLocale): void {
 function writeConfig(config: Record<string, unknown>) {
     const configPath = getConfigPath()
     fs.mkdirSync(path.dirname(configPath), { recursive: true })
-    // Write a temp file and rename it, so a crash mid-write can't leave
-    // a truncated file
-    const tempPath = `${configPath}.tmp`
-    fs.writeFileSync(tempPath, JSON.stringify(config, null, 2), "utf-8")
-    fs.renameSync(tempPath, configPath)
+    writeJsonAtomic(configPath, config)
 }
 
 // Only the main process resolves these opaque tokens to user-selected paths.

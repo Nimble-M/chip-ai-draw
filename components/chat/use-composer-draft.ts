@@ -14,10 +14,9 @@ export function useComposerDraft(warning: string) {
     const scope = useRef("")
     const version = useRef(0)
     const pending = useRef<ReturnType<typeof setTimeout> | null>(null)
-    const warn = useCallback(
-        () => toast.error(warning, { id: "draft-storage" }),
-        [warning],
-    )
+    const warn = useCallback(() => {
+        toast.error(warning, { id: "draft-storage" })
+    }, [warning])
     const render = useCallback((text: string) => {
         inputRef.current = text
         setText(text)

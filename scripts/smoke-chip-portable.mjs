@@ -28,6 +28,7 @@ const port = await new Promise((resolve, reject) => {
         server.close(() => resolve(port))
     })
 })
+fs.mkdirSync("release/desktop-verification", { recursive: true })
 const env = {
     ...process.env,
     CHIP_DRAW_USER_DATA_DIR: profile,
@@ -35,11 +36,15 @@ const env = {
 }
 if (besideExecutable) delete env.CHIP_DRAW_USER_DATA_DIR
 delete env.ELECTRON_RUN_AS_NODE
-const child = spawn(executable, [`--remote-debugging-port=${port}`], {
-    env,
-    windowsHide: true,
-    stdio: "ignore",
-})
+const child = spawn(
+    executable,
+    ["--remote-debugging-address=127.0.0.1", `--remote-debugging-port=${port}`],
+    {
+        env,
+        windowsHide: true,
+        stdio: "ignore",
+    },
+)
 let browser
 try {
     const deadline = Date.now() + 90000
@@ -65,6 +70,9 @@ try {
         context.pages()[0] ||
         (await context.waitForEvent("page", { timeout: 60000 }))
     await page.waitForURL(/127\.0\.0\.1/, { timeout: 60000 })
+    await page.goto(new URL("/zh", page.url()).href, {
+        waitUntil: "domcontentloaded",
+    })
     await expect(page.getByTestId("canvas-loading")).toHaveCount(0, {
         timeout: 60000,
     })
@@ -196,4 +204,11 @@ try {
         for (const page of context.pages()) await page.close().catch(() => {})
     await browser?.close()
     if (child.exitCode === null) child.kill()
+    if (!besideExecutable)
+        fs.rmSync(profile, {
+            recursive: true,
+            force: true,
+            maxRetries: 8,
+            retryDelay: 250,
+        })
 }

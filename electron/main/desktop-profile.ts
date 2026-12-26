@@ -7,6 +7,7 @@ import {
     mkdirSync,
     mkdtempSync,
     renameSync,
+    rmSync,
 } from "node:fs"
 import path from "node:path"
 import { app } from "electron"
@@ -38,27 +39,67 @@ export function browserProfile(dataDir: string) {
     if (existsSync(local)) return local
     mkdirSync(bucket, { recursive: true })
     const staging = mkdtempSync(path.join(bucket, "import-"))
-    for (const entry of [
-        "IndexedDB",
-        "Local Storage",
-        "Session Storage",
-        "Preferences",
-        "Local State",
-    ]) {
-        const source = path.join(dataDir, entry)
-        if (existsSync(source))
-            cpSync(source, path.join(staging, entry), {
-                recursive: true,
-                filter: (p) => path.basename(p) !== "LOCK",
-            })
-    }
     try {
+        for (const entry of [
+            "IndexedDB",
+            "Local Storage",
+            "Session Storage",
+            "Preferences",
+            "Local State",
+        ]) {
+            const source = path.join(dataDir, entry)
+            if (existsSync(source))
+                cpSync(source, path.join(staging, entry), {
+                    recursive: true,
+                    filter: (p) => path.basename(p) !== "LOCK",
+                })
+        }
         renameSync(staging, local)
     } catch (error) {
         if (!existsSync(local)) throw error
+    } finally {
+        if (existsSync(staging))
+            rmSync(staging, { recursive: true, force: true })
     }
     return local
 }
+export function cacheRoot(
+    profile: string,
+    platform: NodeJS.Platform,
+    home: string,
+    env: Readonly<Record<string, string | undefined>>,
+) {
+    const paths = platform === "win32" ? path.win32 : path.posix
+    if (env.CHIP_DRAW_USER_DATA_DIR) return paths.join(profile, "cache")
+    const bucket = createHash("sha256")
+        .update(platform === "win32" ? profile.toLowerCase() : profile)
+        .digest("hex")
+        .slice(0, 24)
+    if (platform === "win32") {
+        const base = env.LOCALAPPDATA
+        return paths.join(
+            base && paths.isAbsolute(base)
+                ? base
+                : paths.join(home, "AppData", "Local"),
+            PRODUCT_NAME,
+            "Cache",
+            bucket,
+        )
+    }
+    if (platform === "darwin")
+        return paths.join(home, "Library", "Caches", PRODUCT_NAME, bucket)
+    const base = env.XDG_CACHE_HOME
+    return paths.join(
+        base && paths.isAbsolute(base) ? base : paths.join(home, ".cache"),
+        "chip-ai-draw",
+        bucket,
+    )
+}
+let cacheDir: string
+export function desktopCache() {
+    return cacheDir
+}
+
 /** Set persistent paths before Electron creates its session or instance lock. */
 export function configureDesktopProfile(): void {
     app.setName(PRODUCT_NAME)
@@ -81,6 +122,21 @@ export function configureDesktopProfile(): void {
         mkdirSync(dataDir, { recursive: true })
     }
     app.setPath("userData", dataDir)
-    app.setPath("sessionData", browserProfile(dataDir))
+    const profile = browserProfile(dataDir)
+    app.setPath("sessionData", profile)
+    cacheDir = cacheRoot(
+        profile,
+        process.platform,
+        app.getPath("home"),
+        process.env,
+    )
+    try {
+        mkdirSync(cacheDir, { recursive: true })
+        accessSync(cacheDir, constants.W_OK)
+    } catch {
+        cacheDir = path.join(profile, "cache")
+    }
+    app.commandLine.appendSwitch("disk-cache-dir", path.join(cacheDir, "http"))
+    app.commandLine.appendSwitch("disk-cache-size", String(128 * 1024 * 1024))
     app.setAppLogsPath(path.join(dataDir, "logs"))
 }

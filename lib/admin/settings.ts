@@ -1,6 +1,8 @@
 // Modified for Chip AI Draw (2026): chip drawing and desktop support. See MODIFICATIONS.md.
+
 import fs from "fs"
 import path from "path"
+import { writeJsonAtomic } from "../atomic-json"
 
 // File-based admin settings, overlaid onto process.env (dotenv-style).
 // Precedence: settings file > env var > built-in default.
@@ -116,10 +118,8 @@ export function saveSettings(updates: Record<string, string | null>): void {
 
     const filePath = getSettingsPath()
     fs.mkdirSync(path.dirname(filePath), { recursive: true })
-    const tmpPath = `${filePath}.tmp`
     const data: SettingsFile = { version: 1, values: current }
-    fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), { mode: 0o600 })
-    fs.renameSync(tmpPath, filePath)
+    writeJsonAtomic(filePath, data)
 
     state.cachedSettings = current
     applyToEnv()

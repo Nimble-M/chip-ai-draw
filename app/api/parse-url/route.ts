@@ -1,3 +1,4 @@
+// Modified for Chip AI Draw (2026). See MODIFICATIONS.md.
 import { extractFromHtml } from "@extractus/article-extractor"
 import { NextResponse } from "next/server"
 import TurndownService from "turndown"

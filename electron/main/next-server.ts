@@ -2,6 +2,7 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
 import { app, type UtilityProcess, utilityProcess } from "electron"
+import { desktopCache } from "./desktop-profile"
 import {
     findAvailablePort,
     getAllocatedPort,
@@ -50,7 +51,7 @@ async function startServer(): Promise<string> {
     // Find an available port (the fixed ports 61337 / 13370, then fallbacks)
     const port = await findAvailablePort()
     console.log(`Using port: ${port}`)
-    logStartup("server.launch", `port=${port} resources=${resourcePath}`)
+    logStartup("server.launch", `port=${port}`)
 
     // Set up environment variables
     const env: Record<string, string> = {
@@ -70,7 +71,7 @@ async function startServer(): Promise<string> {
 
     // Set cache directory to a writable location (user's app data folder)
     // This is necessary because the packaged app might be on a read-only volume
-    env.NEXT_CACHE_DIR = path.join(app.getPath("userData"), "cache")
+    env.NEXT_CACHE_DIR = path.join(desktopCache(), "server")
     // Portable EXEs extract resources to TEMP on every launch. Never keep
     // models or admin settings there: both must survive exit and upgrades.
     env.SETTINGS_FILE = path.join(app.getPath("userData"), "settings.json")
@@ -105,13 +106,11 @@ async function startServer(): Promise<string> {
 
     proc.stdout?.on("data", (data) => {
         console.log(`[Next.js] ${data.toString().trim()}`)
-        logStartup("server.stdout", data.toString().trim())
     })
 
     proc.stderr?.on("data", (data) => {
         startupStderr = (startupStderr + data.toString()).slice(-2000)
         console.error(`[Next.js Error] ${data.toString().trim()}`)
-        logStartup("server.stderr", data.toString().trim())
     })
 
     proc.on("exit", (code) => {

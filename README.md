@@ -13,7 +13,7 @@ Draw HBM and DRAM architectures, lay out through-silicon vias (TSVs) and microbu
 
 ## Get started
 
-**Desktop.** Check [Releases](https://github.com/Nimble-M/chip-ai-draw/releases) for available downloads. The Windows x64 target is a portable `ChipAIDraw.exe`. Linux x86-64 builds provide a [Debian package and portable archive](docs/linux.md). Desktop builds include the editor and runtime. Upgrade by closing the editor, keeping your data directory and installing the new package.
+**Desktop.** Check [Releases](https://github.com/Nimble-M/chip-ai-draw/releases) for available downloads. The Windows x64 target is a portable `ChipAIDraw.exe`. Linux x86-64 builds provide a [Debian package and portable archive](docs/linux.md). Desktop builds include the editor and runtime. Upgrade by closing the editor, keeping your [data directory and backups](docs/storage.md) and installing the new package.
 
 **From source.** Use Node.js 22.18+ in the 22.x line or Node.js 24, with npm. From the repository root, run
 

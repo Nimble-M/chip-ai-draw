@@ -1,3 +1,4 @@
+// Modified for Chip AI Draw (2026). See MODIFICATIONS.md.
 /**
  * Unit tests for multi-page (mxfile) support.
  *

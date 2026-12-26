@@ -19,6 +19,7 @@ const legacy = fs.mkdtempSync(path.join(share, "chip-storage-upgrade-"))
 
 async function probe(profile, expected, writeValue) {
     const env = {
+        LOCALAPPDATA: path.join(seed, "local-app-data"),
         ...process.env,
         CHIP_DRAW_USER_DATA_DIR: profile,
         NEXT_TELEMETRY_DISABLED: "1",
@@ -69,19 +70,29 @@ async function probe(profile, expected, writeValue) {
         await app.close()
     }
 }
-const original = await probe(seed, null, "first drawing")
-for (const item of ["IndexedDB", "Local Storage"]) {
-    fs.cpSync(path.join(seed, item), path.join(legacy, item), {
-        recursive: true,
-    })
+try {
+    const original = await probe(seed, null, "first drawing")
+    for (const item of ["IndexedDB", "Local Storage"]) {
+        fs.cpSync(path.join(seed, item), path.join(legacy, item), {
+            recursive: true,
+        })
+    }
+    const imported = await probe(legacy, "first drawing", "second drawing")
+    assert.equal(original.origin, imported.origin)
+    assert.equal(path.isAbsolute(imported.browserPath), true)
+    assert.equal(imported.browserPath.startsWith("\\\\"), false)
+    const reopened = await probe(legacy, "second drawing", "third drawing")
+    assert.equal(reopened.browserPath, imported.browserPath)
+    assert.ok(fs.existsSync(path.join(legacy, "IndexedDB")))
+    console.log(
+        "PASS local IndexedDB write, UNC profile import, local storage import, and a second write recovered after a packaged Electron restart",
+    )
+} finally {
+    for (const dir of [seed, legacy])
+        fs.rmSync(dir, {
+            recursive: true,
+            force: true,
+            maxRetries: 8,
+            retryDelay: 250,
+        })
 }
-const imported = await probe(legacy, "first drawing", "second drawing")
-assert.equal(original.origin, imported.origin)
-assert.equal(path.isAbsolute(imported.browserPath), true)
-assert.equal(imported.browserPath.startsWith("\\\\"), false)
-const reopened = await probe(legacy, "second drawing", "third drawing")
-assert.equal(reopened.browserPath, imported.browserPath)
-assert.ok(fs.existsSync(path.join(legacy, "IndexedDB")))
-console.log(
-    "PASS local IndexedDB write, UNC profile import, local storage import, and a second write recovered after a packaged Electron restart",
-)

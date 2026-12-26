@@ -1,8 +1,10 @@
 // Modified for Chip AI Draw (2026): chip drawing and desktop support. See MODIFICATIONS.md.
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+
+import { existsSync, readFileSync } from "node:fs"
 import net from "node:net"
 import path from "node:path"
 import { app } from "electron"
+import { writeJsonAtomic } from "../../lib/atomic-json"
 
 /**
  * Port configuration
@@ -56,7 +58,7 @@ function readChatPort(): number | null {
 
 function writeChatPort(port: number): void {
     try {
-        writeFileSync(chatPortFile(), JSON.stringify({ port }))
+        writeJsonAtomic(chatPortFile(), { port })
     } catch (error) {
         console.warn("Could not save the chat port:", error)
     }

@@ -1,9 +1,9 @@
 // Modified for Chip AI Draw (2026): chip drawing and desktop support. See MODIFICATIONS.md.
 // @vitest-environment node
-import { mkdirSync, mkdtempSync } from "node:fs"
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const userData = vi.hoisted(() => ({ dir: "" }))
 vi.mock("electron", () => ({
@@ -57,6 +57,8 @@ beforeEach(() => {
     busy.ports = {}
     resetAllocatedPort()
 })
+
+afterEach(() => rmSync(userData.dir, { recursive: true, force: true }))
 
 describe("findAvailablePort", () => {
     it("uses the dedicated Chip AI Draw primary port first", async () => {

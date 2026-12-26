@@ -117,6 +117,13 @@ export async function changeInAnotherTab(
 export async function sendMessage(page: Page, message: string) {
     const chatInput = getChatInput(page)
     await expect(chatInput).toBeVisible({ timeout: 10000 })
+    // A tool can finish before the stream ends. Enter during a reply
+    // intentionally keeps the follow-up in the composer.
+    await expect(
+        page.locator(
+            'form:has([data-testid="chat-input"]) button[type="submit"]:visible',
+        ),
+    ).toBeVisible()
     await chatInput.fill(message)
     await chatInput.press("ControlOrMeta+Enter")
 }

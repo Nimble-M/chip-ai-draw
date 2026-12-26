@@ -50,7 +50,11 @@ async function save(page: Page, format: "drawio" | "svg" | "png" = "drawio") {
         })
         .first()
         .click()
-    const downloading = page.waitForEvent("download")
+    // Test the download fallback. Workspace tests cover the native picker.
+    await page.evaluate(() =>
+        Reflect.deleteProperty(window, "showSaveFilePicker"),
+    )
+    const downloading = page.waitForEvent("download", { timeout: 15000 })
     await dlg.getByRole("button", { name: "Export", exact: true }).click()
     return readFile(fixtureValue(await (await downloading).path()))
 }
@@ -744,7 +748,7 @@ test("fan-out and batch width edits use named terminals; an occupied-pin reducti
     await page
         .getByLabel("目标端口（可多选）", { exact: true })
         .selectOption([target1, target2])
-    await page.getByLabel("Signal name", { exact: true }).fill("NET")
+    await page.getByLabel("信号名称", { exact: true }).fill("NET")
     await page.getByRole("button", { name: "连接端口", exact: true }).click()
     await expect.poll(async () => (await native(page)).wires.length).toBe(2)
     const wires = (await native(page)).wires,

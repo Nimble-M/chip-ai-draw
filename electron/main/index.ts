@@ -21,7 +21,7 @@ function openDesktop() {
     configureDesktopProfile()
     logStartup(
         "app.launch",
-        `version=${app.getVersion()} data=${app.getPath("userData")} portable=${process.env.PORTABLE_EXECUTABLE_DIR || "no"}`,
+        `version=${app.getVersion()} portable=${Boolean(process.env.PORTABLE_EXECUTABLE_DIR)}`,
     )
     if (app.requestSingleInstanceLock()) return true
     app.quit()
@@ -72,7 +72,7 @@ if (openDesktop()) {
             console.error("Failed to start application:", error)
             logStartup(
                 "app.failed",
-                error instanceof Error ? error.stack : String(error),
+                error instanceof Error ? error.name : "Startup error",
             )
             dialog.showErrorBox(
                 "Startup Error",

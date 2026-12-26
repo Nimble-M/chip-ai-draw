@@ -1,6 +1,7 @@
 import { app } from "electron"
 import * as fs from "fs"
 import * as path from "path"
+import { writeJsonAtomic } from "../../lib/atomic-json"
 import type { ProxyConfig } from "../electron.d"
 
 export type { ProxyConfig }
@@ -37,11 +38,7 @@ export function loadProxyConfig(): ProxyConfig | null {
 export function saveProxyConfig(config: ProxyConfig): void {
     try {
         const configPath = getConfigPath()
-        // Write a temp file and rename it, so a crash mid-write can't leave
-        // a truncated file
-        const tempPath = `${configPath}.tmp`
-        fs.writeFileSync(tempPath, JSON.stringify(config, null, 2), "utf-8")
-        fs.renameSync(tempPath, configPath)
+        writeJsonAtomic(configPath, config)
     } catch (error) {
         console.error("Failed to save proxy config:", error)
         throw error
