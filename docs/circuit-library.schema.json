@@ -1,0 +1,526 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+        {
+            "type": "object",
+            "properties": {
+                "$schema": {
+                    "$ref": "#/$defs/__schema0"
+                },
+                "format": {
+                    "$ref": "#/$defs/__schema1"
+                },
+                "formatVersion": {
+                    "type": "number",
+                    "const": 1
+                },
+                "modules": {
+                    "minItems": 1,
+                    "maxItems": 256,
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/__schema2"
+                    }
+                }
+            },
+            "required": ["format", "formatVersion", "modules"],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "$schema": {
+                    "$ref": "#/$defs/__schema0"
+                },
+                "format": {
+                    "$ref": "#/$defs/__schema1"
+                },
+                "formatVersion": {
+                    "type": "number",
+                    "const": 2
+                },
+                "modules": {
+                    "maxItems": 256,
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/__schema2"
+                    }
+                },
+                "collection": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "$ref": "#/$defs/__schema3"
+                        },
+                        "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                        }
+                    },
+                    "required": ["id", "name"],
+                    "additionalProperties": false
+                }
+            },
+            "required": ["format", "formatVersion", "modules", "collection"],
+            "additionalProperties": false
+        }
+    ],
+    "$defs": {
+        "__schema0": {
+            "type": "string",
+            "maxLength": 512
+        },
+        "__schema1": {
+            "type": "string",
+            "const": "chip-ai-draw/circuit-library"
+        },
+        "__schema2": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "$ref": "#/$defs/__schema3"
+                },
+                "version": {
+                    "$ref": "#/$defs/__schema4"
+                },
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                },
+                "description": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "defaultBits": {
+                    "default": 1,
+                    "$ref": "#/$defs/__schema5"
+                },
+                "width": {
+                    "$ref": "#/$defs/__schema6"
+                },
+                "height": {
+                    "$ref": "#/$defs/__schema6"
+                },
+                "drawing": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4194304
+                },
+                "ports": {
+                    "maxItems": 128,
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/__schema7"
+                    }
+                },
+                "groups": {
+                    "default": [],
+                    "maxItems": 256,
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/__schema15"
+                    }
+                },
+                "devices": {
+                    "maxItems": 1024,
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/__schema28"
+                    }
+                },
+                "wires": {
+                    "maxItems": 4096,
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/__schema30"
+                    }
+                }
+            },
+            "required": ["id", "version", "name", "ports", "devices", "wires"],
+            "additionalProperties": false
+        },
+        "__schema3": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,95}$"
+        },
+        "__schema4": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})$"
+        },
+        "__schema5": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1024
+        },
+        "__schema6": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000
+        },
+        "__schema7": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "$ref": "#/$defs/__schema8"
+                },
+                "name": {
+                    "$ref": "#/$defs/__schema9"
+                },
+                "direction": {
+                    "type": "string",
+                    "enum": ["in", "out", "inout"]
+                },
+                "role": {
+                    "type": "string",
+                    "enum": [
+                        "data",
+                        "clock",
+                        "reset",
+                        "set",
+                        "enable",
+                        "select",
+                        "junction"
+                    ]
+                },
+                "bits": {
+                    "$ref": "#/$defs/__schema11"
+                },
+                "side": {
+                    "$ref": "#/$defs/__schema13"
+                },
+                "position": {
+                    "$ref": "#/$defs/__schema14"
+                }
+            },
+            "required": ["key", "direction"],
+            "additionalProperties": false
+        },
+        "__schema8": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,95}$"
+        },
+        "__schema9": {
+            "$ref": "#/$defs/__schema10"
+        },
+        "__schema10": {
+            "type": "string",
+            "maxLength": 128
+        },
+        "__schema11": {
+            "$ref": "#/$defs/__schema12"
+        },
+        "__schema12": {
+            "anyOf": [
+                {
+                    "$ref": "#/$defs/__schema5"
+                },
+                {
+                    "type": "string",
+                    "const": "$bits"
+                }
+            ]
+        },
+        "__schema13": {
+            "type": "string",
+            "enum": ["left", "right", "top", "bottom"]
+        },
+        "__schema14": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+        },
+        "__schema15": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                    "$ref": "#/$defs/__schema17"
+                },
+                "label": {
+                    "$ref": "#/$defs/__schema18"
+                },
+                "x": {
+                    "$ref": "#/$defs/__schema19"
+                },
+                "y": {
+                    "$ref": "#/$defs/__schema21"
+                },
+                "width": {
+                    "$ref": "#/$defs/__schema22"
+                },
+                "height": {
+                    "$ref": "#/$defs/__schema23"
+                },
+                "showPinNames": {
+                    "$ref": "#/$defs/__schema24"
+                },
+                "appearance": {
+                    "$ref": "#/$defs/__schema25"
+                },
+                "bits": {
+                    "$ref": "#/$defs/__schema12"
+                },
+                "ports": {
+                    "maxItems": 128,
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/__schema7"
+                    }
+                },
+                "template": {
+                    "$ref": "#/$defs/__schema10"
+                },
+                "frame": {
+                    "type": "boolean"
+                },
+                "libraryId": {
+                    "$ref": "#/$defs/__schema3"
+                },
+                "libraryVersion": {
+                    "$ref": "#/$defs/__schema4"
+                },
+                "parameterized": {
+                    "type": "boolean"
+                }
+            },
+            "required": ["key", "ports"],
+            "additionalProperties": false
+        },
+        "__schema16": {
+            "type": "string",
+            "pattern": "^[a-zA-Z_][a-zA-Z0-9_-]{0,79}$"
+        },
+        "__schema17": {
+            "$ref": "#/$defs/__schema16"
+        },
+        "__schema18": {
+            "$ref": "#/$defs/__schema10"
+        },
+        "__schema19": {
+            "$ref": "#/$defs/__schema20"
+        },
+        "__schema20": {
+            "type": "number",
+            "minimum": -10000000,
+            "maximum": 10000000
+        },
+        "__schema21": {
+            "$ref": "#/$defs/__schema20"
+        },
+        "__schema22": {
+            "$ref": "#/$defs/__schema6"
+        },
+        "__schema23": {
+            "$ref": "#/$defs/__schema6"
+        },
+        "__schema24": {
+            "type": "boolean"
+        },
+        "__schema25": {
+            "$ref": "#/$defs/__schema26"
+        },
+        "__schema26": {
+            "type": "object",
+            "properties": {
+                "fillColor": {
+                    "$ref": "#/$defs/__schema27"
+                },
+                "strokeColor": {
+                    "$ref": "#/$defs/__schema27"
+                },
+                "fontColor": {
+                    "$ref": "#/$defs/__schema27"
+                },
+                "strokeWidth": {
+                    "type": "string",
+                    "pattern": "^\\d{1,2}(\\.\\d{1,2})?$"
+                },
+                "dashed": {
+                    "type": "string",
+                    "enum": ["0", "1"]
+                }
+            },
+            "additionalProperties": false
+        },
+        "__schema27": {
+            "type": "string",
+            "pattern": "^(?:#[\\da-fA-F]{3,8}|none|[a-zA-Z]{1,24})$"
+        },
+        "__schema28": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                    "$ref": "#/$defs/__schema17"
+                },
+                "label": {
+                    "$ref": "#/$defs/__schema18"
+                },
+                "x": {
+                    "$ref": "#/$defs/__schema19"
+                },
+                "y": {
+                    "$ref": "#/$defs/__schema21"
+                },
+                "width": {
+                    "$ref": "#/$defs/__schema22"
+                },
+                "height": {
+                    "$ref": "#/$defs/__schema23"
+                },
+                "showPinNames": {
+                    "$ref": "#/$defs/__schema24"
+                },
+                "appearance": {
+                    "$ref": "#/$defs/__schema25"
+                },
+                "name": {
+                    "$ref": "#/$defs/__schema10"
+                },
+                "config": {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "type": "string",
+                            "enum": [
+                                "AND",
+                                "OR",
+                                "NOT",
+                                "NAND",
+                                "NOR",
+                                "XOR",
+                                "XNOR",
+                                "BUF",
+                                "MUX",
+                                "DFF",
+                                "REGISTER",
+                                "BLOCK",
+                                "JUNCTION"
+                            ]
+                        },
+                        "inputs": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 32
+                        },
+                        "outputs": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 32
+                        },
+                        "bits": {
+                            "$ref": "#/$defs/__schema12"
+                        },
+                        "reset": {
+                            "type": "boolean"
+                        },
+                        "set": {
+                            "type": "boolean"
+                        },
+                        "enable": {
+                            "type": "boolean"
+                        },
+                        "invertedOutput": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": ["type"],
+                    "additionalProperties": false
+                },
+                "rotation": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                },
+                "mirrorX": {
+                    "type": "boolean"
+                },
+                "mirrorY": {
+                    "type": "boolean"
+                },
+                "pins": {
+                    "maxItems": 64,
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/__schema29"
+                    }
+                }
+            },
+            "required": ["key", "config"],
+            "additionalProperties": false
+        },
+        "__schema29": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "$ref": "#/$defs/__schema8"
+                },
+                "name": {
+                    "$ref": "#/$defs/__schema9"
+                },
+                "bits": {
+                    "$ref": "#/$defs/__schema11"
+                },
+                "side": {
+                    "$ref": "#/$defs/__schema13"
+                },
+                "position": {
+                    "$ref": "#/$defs/__schema14"
+                }
+            },
+            "required": ["key"],
+            "additionalProperties": false
+        },
+        "__schema30": {
+            "type": "object",
+            "properties": {
+                "from": {
+                    "$ref": "#/$defs/__schema31"
+                },
+                "to": {
+                    "$ref": "#/$defs/__schema31"
+                },
+                "label": {
+                    "$ref": "#/$defs/__schema10"
+                },
+                "points": {
+                    "maxItems": 128,
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/__schema32"
+                    }
+                },
+                "appearance": {
+                    "$ref": "#/$defs/__schema26"
+                }
+            },
+            "required": ["from", "to"],
+            "additionalProperties": false
+        },
+        "__schema31": {
+            "type": "string",
+            "maxLength": 186,
+            "pattern": "^(?:self|[A-Za-z_][A-Za-z0-9_-]*)\\.[A-Za-z0-9_][A-Za-z0-9_-]*$"
+        },
+        "__schema32": {
+            "type": "object",
+            "properties": {
+                "x": {
+                    "$ref": "#/$defs/__schema20"
+                },
+                "y": {
+                    "$ref": "#/$defs/__schema20"
+                }
+            },
+            "required": ["x", "y"],
+            "additionalProperties": false
+        }
+    }
+}

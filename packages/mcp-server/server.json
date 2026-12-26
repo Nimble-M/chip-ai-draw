@@ -1,0 +1,12 @@
+{
+    "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name": "io.github.Nimble-M/chip-ai-draw",
+    "title": "Chip AI Draw",
+    "description": "Edit digital circuits, chip arrays and architectures with your agent on a live draw.io canvas",
+    "repository": {
+        "url": "https://github.com/Nimble-M/chip-ai-draw",
+        "subfolder": "packages/mcp-server"
+    },
+    "websiteUrl": "https://github.com/Nimble-M/chip-ai-draw/tree/main/packages/mcp-server#readme",
+    "version": "0.7.0"
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Chip AI Draw stacked-memory chip</title>
+  <rect width="256" height="256" rx="54" fill="#102f47"/>
+  <g stroke="#6cddd1" stroke-width="9" stroke-linecap="round">
+    <path d="M81 45v24m31-24v24m32-24v24m31-24v24M81 187v24m31-24v24m32-24v24m31-24v24M45 81h24m-24 31h24m-24 32h24m-24 31h24m118-94h24m-24 31h24m-24 32h24m-24 31h24"/>
+  </g>
+  <rect x="66" y="66" width="124" height="124" rx="18" fill="#147d83" stroke="#6cddd1" stroke-width="5"/>
+  <path d="m88 102 40-18 40 18-40 18z" fill="#def8ef"/>
+  <path d="m88 119 40 18 40-18v15l-40 18-40-18z" fill="#a1e6d4"/>
+  <path d="m88 151 40 18 40-18v15l-40 18-40-18z" fill="#68cbbb"/>
+</svg>

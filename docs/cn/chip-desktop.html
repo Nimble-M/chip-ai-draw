@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- Modified for Chip AI Draw (2026). See MODIFICATIONS.md. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+<title>Chip AI Draw · 使用说明 v0.7.0</title>
+<style>
+body{margin:0;background:#f2f5f9;color:#1b2b40;font:16px/1.8 "Microsoft YaHei",system-ui,sans-serif}main{max-width:980px;margin:40px auto;padding:44px 52px;background:white;border-radius:16px}h1{font-size:36px;line-height:1.3;margin:10px 0}h2{margin-top:42px;font-size:24px;border-bottom:1px solid #dbe5ef;padding-bottom:8px}h3{font-size:18px;margin:25px 0 5px}.tag{color:#376b9b;font-size:13px;letter-spacing:2px}p{margin:12px 0}code{background:#edf2f8;border-radius:4px;padding:2px 6px;font-size:14px;overflow-wrap:anywhere}.note{background:#edf7f7;border-left:4px solid #208c8a;padding:12px 18px;border-radius:4px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #dce5ef;padding:10px 12px;text-align:left}th{background:#f1f5fa}ol,ul{padding-left:24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:#f5f8fc;padding:15px 20px;border-radius:10px}.muted{color:#576a7d;font-size:14px}footer{border-top:1px solid #dbe5ef;margin-top:40px;padding-top:20px;font-size:13px;color:#576a7d}@media(max-width:700px){main{margin:0;padding:24px;border-radius:0}.grid{grid-template-columns:1fr}h1{font-size:29px}}@media print{body{background:white}main{margin:0;padding:0}h2{break-after:avoid}.card,table{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<div class="tag">WINDOWS PORTABLE · v0.7.0</div>
+<h1>Chip AI Draw 使用说明</h1>
+<p>面向 HBM / DRAM 的芯片示意图、结构图与架构图工具。用参数保证重复结构一致，用原生图元保留编辑自由，让大模型参与初稿与后续修改。</p>
+<p class="note">没有实测数据也可以开始。选择“示意模式”，填写行列数和大致间距；有真实数据时再切换物理模式或导入 CSV。软件不把示意参数宣称为厂商真实引脚或制造规则。</p>
+
+<h2>1 · 启动和数据目录</h2>
+<ol><li>把免安装 EXE 放到普通可写文件夹，双击启动。无需安装 Node.js、Python、浏览器或 draw.io。支持 Windows 10/11 x64。</li><li>首次启动会解包到系统临时目录，然后打开独立桌面窗口。退出时关闭窗口即可。</li><li>EXE 旁的 <code>Chip AI Draw Data</code> 保存设置、聊天、画布与缓存。升级时把新 EXE 放在同一位置，并保留此文件夹。</li></ol>
+<p>从 WSL 或网络共享目录启动时，程序首次会将已有浏览器数据复制到本机 <code>%LOCALAPPDATA%\Chip AI Draw\BrowserProfiles</code> 以保存对话。升级时关闭旧窗口并从原目录打开新版。若 EXE 所在目录不可写，数据保存到 <code>%APPDATA%\Chip AI Draw</code>。手动导出的图纸保存在你选定的位置。复制整份数据目录到其他电脑前，请妥善保管其中的密钥和私人内容。</p>
+<p class="muted">本版由项目自行构建，尚无代码签名证书，Windows 可能显示未知发布者。程序运行无需管理员权限。</p>
+
+<h2>2 · 五分钟画一张 TSV 示意图</h2>
+<ol><li>点击左上角“芯片工作台”，选择 TSV 或 HBM TSV 模板。</li><li>选择“示意模式”，例如设置 8 行 × 12 列、水平/垂直 pitch 均为 32。这里只表达相对位置，不需要真实工艺尺寸。</li><li>点击生成/应用。画布中每个 TSV 都是可单独选择的原生图元。</li><li>用鼠标选择一个 TSV，移动、修改颜色或标签；回到面板修改行列数、间距等参数，启用“保留手动修改”后应用。</li><li>导出为 <code>.drawio</code>，指定本地保存位置。重新打开该文件后仍可继续修改参数。</li></ol>
+<div class="grid"><div class="card"><h3>阵列和点位</h3><p>TSV、Pad、µbump、Bump、BGA、Via / Contact。支持矩形、交错和环形排列，镜像、旋转、编号、缺失点及矩形禁布区。</p></div><div class="card"><h3>系统和模块</h3><p>HBM 系统、DRAM Bank、SoC + DRAM 模板。支持容器、总线、命名、分类配色、图例、分层布局与避障连线。</p></div></div>
+
+<h2>数字电路工作台</h2>
+<p>打开「芯片绘图 → 电路」，单击真实符号预览、双击插入，或用「在画布上放置」指定位置。用「插入同款器件」重复放置，可选择编号递增或重复标签，端口名默认隐藏。拖动端口圆点接线。在「导线与扇出」可以批量接线、改接或删除指定导线。移除占用中的引脚时，先按提示处理它的导线。</p>
+<p>「插入电路模块」提供九个模板，包括行译码、列选择、掩码写入、读流水线、字节校验和命令门控。可独立开启模块边框和端口名。自动连线绕开器件，选择源和多个接收器可推荐扇出。可用文件菜单打开示例目录中的 <code>registered-sum.drawio</code> 或 <code>dram-read-path.drawio</code>，选择模块修改继承位宽，或继续编辑内部器件、原生导线和边界引脚。选中多个器件后可对齐、等距、按信号流排列，或复制一份独立实例。</p>
+
+<h2>3 · 示例参数与物理参数</h2>
+<table><thead><tr><th>使用情形</th><th>模式 / 输入</th><th>建议</th></tr></thead><tbody>
+<tr><td>讨论早期结构、通道分区或点位关系</td><td>示意模式，相对单位</td><td>先画清关系、分区和方向，无需填造假的工艺数值。</td></tr>
+<tr><td>有实际 pitch、直径或芯片尺寸</td><td>物理模式，nm / µm / mm，显示缩放</td><td>真实尺寸与屏幕显示比例分开管理。绘图不是 DRC / sign-off 工具。</td></tr>
+<tr><td>有 Pad / bump 信号分配表</td><td>CSV 导入或选定点位/范围映射</td><td>先核对行列方向、编号、单位，再导入信号、角色、颜色和位置。</td></tr>
+</tbody></table>
+<p>点位以行列键标识，例如 <code>r1c1</code>。可按点、按范围设置 signal / role。CSV 支持行列、坐标及稀疏点位映射；表头和字段细节见随包的“芯片工作台说明.md”。面板会检查重复或越界输入并报告错误。</p>
+
+<h2>4 · 配置大模型</h2>
+<ol><li>打开右上角设置，新增或选择模型服务，填写模型名称、接口地址、自己的 API Key。</li><li>若使用兼容接口，选择对应的 OpenAI-compatible 服务；若使用本地模型，确保本地服务已经运行且模型支持工具调用。</li><li>保存配置并选择模型，然后在右侧对话框描述需要的图或要修改的内容。</li></ol>
+<p>手动绘图和芯片模板离线可用。远程大模型需要联网，会按你的配置接收相关提示词、图纸上下文和附件；本版不附送账号、额度或密钥。</p>
+
+<h2>5 · 大模型、手动编辑、继续修改</h2>
+<p class="note">推荐闭环：<strong>描述目标 → 大模型生成 → 手动调整 → 选中对象对话修改 → 检查 → 保存 .drawio</strong>。</p>
+<p>可直接尝试以下描述：</p>
+<ul><li>“画一个 HBM TSV 结构示意图，8×12，分出信号和电源区域，中间留通道，先用相对尺寸。”</li><li>“把选中的 µbump 阵列改成交错排列，保留我手动改过的标签和位置。”</li><li>“检查这张 DRAM Bank 架构图的连接和重叠，再优化布局，保持锁定模块不动。”</li></ul>
+<p>修改已有图时先选择对象，或在芯片面板指定当前参数化对象。模型可检查结构再应用参数补丁；不要只依赖“看起来正确”，应核对数量、编号方向、信号映射和尺寸。AI 修改可通过版本历史或撤销恢复。</p>
+
+<h2>6 · 保存、重新打开与分享</h2>
+<table><thead><tr><th>格式</th><th>用途</th><th>是否适合继续参数化编辑</th></tr></thead><tbody>
+<tr><td>.drawio</td><td>主工作文件；包含全部页面、参数、点位和原生图元</td><td>推荐</td></tr><tr><td>可编辑 SVG</td><td>兼顾预览与 draw.io 数据</td><td>保留原文件，并在本程序验证重开</td></tr><tr><td>PNG / 普通 SVG / PDF</td><td>文档、报告和交流展示</td><td>以 .drawio 原件作为编辑来源</td></tr>
+</tbody></table>
+<p>使用左上角“文件”新建图纸、打开图纸或新建独立窗口。首次保存新图时选择文件。再次按 Ctrl+S 会写回当前 .drawio。用 Ctrl+Shift+S 打开“导出”后可以另存 .drawio，也可以按图纸主文件名导出 PNG、SVG 或可编辑 SVG。PDF 使用画布的预览设置。</p>
+<p>通过“AI → 在此图纸新建会话”清空对话上下文并继续编辑同一张图。可从 AI 菜单切换图纸，在聊天面板绑定目标页签。自动压缩会在长会话中精简早期历史，也可在 AI 菜单手动压缩或输入 <code>/compact</code>。</p>
+
+<h2>版本</h2><p>从项目发行页获取新版本，替换程序前请保存图纸并关闭窗口。</p>
+<h2>退出与保存</h2><p>关闭工作台窗口或退出程序时，已修改的图纸会询问「保存后退出」「直接退出」或「取消」。保存会写入整份多页 .drawio，取消文件选择会返回画布。</p>
+<h2>多库、选区与拖放</h2><p>在「芯片绘图 → 模块库」新建库、同时导入多个文件，或把画布选区直接导出。总览按标识统计模块和版本。每库最多 256 个版本，每个文件最大 4 MiB。模块可跨库收藏，已放置的实例保留原版本。器件、电路模板、库模块、阵列和架构模板均可拖到画布。</p>
+<h2>电路库与 Agent</h2><p>打开「芯片绘图 → 电路 → 我的电路库」保存选区、导出或导入 .chiplib.json。每个模块有稳定标识、版本和公开端口。内置助手和外部 Agent 可查询目录、取得真实端口、插入并核对连接。随包的 docs/cn/circuit-library.md 提供编程示例。</p>
+<h2>外部 Agent 和说明书 Skill</h2>
+<p>MCP 以独立文件提供，请下载 <code>.tgz</code> 安装包。使用 Node.js 22 或更新版本安装，再把 <code>chip-ai-draw-mcp</code> 配置为客户端的 stdio 服务。外部 Agent 使用独立预览，通过可编辑 <code>.drawio</code> 文件与桌面交换图纸。仓库内的功能问答 Skill 可查操作和排障，芯片绘图 Skill 可引导 Agent 选择图纸、使用模板并核对修改结果。</p>
+
+<h2>7 · 常见问题</h2>
+<h3>没有数据能画吗？</h3><p>可以，示意模式就是为早期结构讨论准备的。相对尺寸不代表真实制造数据。</p>
+<h3>参数改完，手动调整会保留吗？</h3><p>启用保留手动修改后，算法尽量保留现有点位的位置偏移、标签、样式、删除记录和连线。显式修改同一信号/颜色字段时，新输入优先。大幅删减阵列前建议先另存一份。</p>
+<h3>升级后设置或记录消失？</h3><p>先确认新 EXE 与原来的数据文件夹放在一起，且旧程序已关闭。不要把数据保存在解包后的 TEMP 目录。如果通过环境变量指定目录，需要继续使用相同目录。</p>
+<h3>下载后如何启动？</h3><p>Windows x64 版直接双击 <code>ChipAIDraw.exe</code>。Linux x86-64 版安装 .deb 后打开应用菜单，或解压便携包后运行 <code>./chip-ai-draw/chip-ai-draw</code>。MCP 按需另行安装。</p>
+<h3>与时序图、专业物理设计工具的关系？</h3><p>本版重点是 HBM / DRAM 的可编辑示意图、结构图与架构图，不提供电气规则、制造签核或实际工艺验证。</p>
+
+<section><h2>共享本机模块库</h2><p>桌面工作台、内置 Copilot 与同一用户运行的本机 MCP 自动共享库和版本。在「芯片绘图 → 模块库」批量导入库文件，展开「合并多个库」，勾选来源并选择已有库或新建团队库。相同版本自动去重。两端可用 CHIP_DRAW_LIBRARY_DIR 指定同一个本机目录。</p></section>
+<footer>Chip AI Draw v0.7.0 · 独立派生自 Next AI Draw.io v0.5.1，原作者 Dayuan Jiang 及其贡献者；新增修改由 Nimble_Minion 维护。遵循 Apache-2.0，完整来源、改动及第三方声明见随包 LICENSE、NOTICE 和程序资源。<br>源码与发行版：https://github.com/Nimble-M/chip-ai-draw</footer>
+</main></body></html>

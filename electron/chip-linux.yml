@@ -1,0 +1,58 @@
+appId: io.github.nimble-m.chip-ai-draw
+productName: Chip AI Draw
+copyright: Copyright 2024 Dayuan Jiang; Chip AI Draw modifications 2026 Nimble_Minion
+artifactName: ChipAIDraw.${ext}
+publish: null
+beforeBuild: ./scripts/chip-before-build.cjs
+compression: normal
+afterPack: ./scripts/afterPack.cjs
+files:
+  - dist-electron/**/*
+  - "!dist-electron/**/*.map"
+  - package.json
+directories:
+  app: electron-app
+  output: release
+  buildResources: resources
+
+linux:
+  target: [dir]
+  icon: resources/chip-icon.png
+  executableName: chip-ai-draw
+  category: Graphics
+
+extraResources:
+  - from: electron-standalone/
+    to: standalone/
+  - from: resources/chip-icon.png
+    to: icon.png
+  - from: LICENSES/
+    to: licenses/LICENSES/
+  - from: LICENSE
+    to: licenses/Chip-AI-Draw-LICENSE.txt
+  - from: NOTICE
+    to: licenses/NOTICE.txt
+  - from: MODIFICATIONS.md
+    to: licenses/MODIFICATIONS.md
+  - from: docs/third-party-notices.txt
+    to: licenses/THIRD-PARTY-NOTICES.txt
+  - from: docs/en/chip-desktop.html
+    to: manual.html
+  - from: docs/cn/chip-desktop.md
+    to: 使用说明.md
+  - from: docs/cn/chip-desktop.html
+    to: 使用说明.html
+  - from: docs/cn/chip-workbench.md
+    to: 芯片工作台说明.md
+  - from: docs/cn/circuit-workbench.md
+    to: 电路工作台说明.md
+  - from: docs/cn/circuit-library.md
+    to: docs/cn/circuit-library.md
+  - from: docs/cn/chip-module-gallery.png
+    to: docs/cn/chip-module-gallery.png
+  - from: docs/circuit-library.schema.json
+    to: docs/circuit-library.schema.json
+  - from: examples/chip/read-stage.chiplib.json
+    to: examples/chip/read-stage.chiplib.json
+  - from: examples/chip/
+    to: examples/

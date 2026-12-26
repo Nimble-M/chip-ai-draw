@@ -1,0 +1,29 @@
+# Modified for Chip AI Draw (2026). See MODIFICATIONS.md.
+# chip-ai-draw for DeepSeek Harness
+#
+# Mounts the @nimble-minion/chip-ai-draw-mcp MCP server over stdio. Its tools show
+# up as mcp__drawio__start_session, mcp__drawio__create_new_diagram and so on.
+# start_session returns the preview link; clicking it in the chat opens the
+# live preview in DSH's right sidebar.
+#
+# Install the local Chip AI Draw MCP package before loading this patch.
+
+- insert:
+    - id: mcp-drawio
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: drawio
+        transport: stdio
+        command: chip-ai-draw-mcp
+        args: []
+        # Screenshots and exports can take longer than the 60 s default.
+        toolCallTimeoutMs: 120000
+        env:
+          # Let DSH's sidebar browser frame the preview page
+          DRAWIO_ALLOW_EMBED: 'true'
+          # Give the link in the chat instead of opening a browser tab
+          BROWSER: none
+
+# The sidebar browser is off by default in the web profile
+- id: ui-sidebar-browser
+  disabled: false

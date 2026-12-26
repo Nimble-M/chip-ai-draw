@@ -1,0 +1,10 @@
+#!/bin/sh
+# Optional publisher-only guard. No implicit Git configuration.
+set -e
+if [ -n "$CHIP_DRAW_AUDIT_PYTHON" ]; then
+    exec "$CHIP_DRAW_AUDIT_PYTHON" -B scripts/release/publication_audit.py --pre-push --require-private-rules
+elif command -v python3 >/dev/null 2>&1; then
+    exec python3 -B scripts/release/publication_audit.py --pre-push --require-private-rules
+else
+    exec python -B scripts/release/publication_audit.py --pre-push --require-private-rules
+fi

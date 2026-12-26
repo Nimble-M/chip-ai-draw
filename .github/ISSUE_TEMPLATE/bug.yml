@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a reproducible issue using an invented example.
+body:
+  - type: markdown
+    attributes:
+      value: Please remove keys, sensitive drawings, profiles and local paths. Report security issues privately.
+  - type: input
+    id: build
+    attributes:
+      label: App version and operating system
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Desktop, Browser, Copilot, MCP, Other]
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps with synthetic data
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results
+    validations:
+      required: true

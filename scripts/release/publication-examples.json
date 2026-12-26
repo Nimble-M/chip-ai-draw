@@ -1,0 +1,46 @@
+{
+    "335bd61e5213d844d17e28bffa605ab22c7a7189526d07832687f3b93d9c0569": {
+        "matches": [
+            "1171759a6cc72e5609479d64ebc5ab1196c0e3b7b7a5d4b81eccc603de02a302",
+            "41c62849021ca07268897a5c4c927df26f96ba2f8366c2abf4d8940a87e1a218",
+            "678485a0c068cac2ee4e17f2a39e4040a9ec0df0de0e9149ceafbb675c50d454",
+            "bf7cdd76cb618cf6d2b04e6feeb1c0579ab84d9a1ef4743ec2ce2e4eb6086d60"
+        ],
+        "origin": "draw.io pinned WAR: MathJax TeX raise/lower dimensions inside regular expressions"
+    },
+    "715ec89266b64cb85a32ffb9cc1eb6021960636bf3ea24c6ca2faf209b6f2226": {
+        "matches": [
+            "3f7efd4914e0987007778cb64a5cf5adaa4bee920007dc936334e12917812bda",
+            "47e77cf9e5a59c680fc737a6338869c195197cce2fc42024e5b7ee79c09ad1e9",
+            "bd126e30e39fac496db79efd9286558e5971eb750f22b7b457ab13bf1c93f997"
+        ],
+        "origin": "unpdf / PDF.js font table: escaped glyph data emitted in browser and server chunks"
+    },
+    "7827c52811c9e79838881ec81dc22933682d26e36500d75f5e2184732317914b": {
+        "matches": [
+            "62c09f0a3a10685acc7d0d2b7acbbbfea5775e38bed883c0c236db771e2edd77",
+            "ba23dddfd0ca51de6869a4f659bf9970c13d269123394f87ff68cc84e9954f83"
+        ],
+        "origin": "Next.js: example source-map frame"
+    },
+    "84b5ad306249b88aaa06ce3370a1813ec03e416ad32f93cb9ca71673ca1dcfff": {
+        "matches": [
+            "3f7efd4914e0987007778cb64a5cf5adaa4bee920007dc936334e12917812bda",
+            "47e77cf9e5a59c680fc737a6338869c195197cce2fc42024e5b7ee79c09ad1e9",
+            "bd126e30e39fac496db79efd9286558e5971eb750f22b7b457ab13bf1c93f997"
+        ],
+        "origin": "unpdf / PDF.js font table: escaped glyph data emitted in browser and server chunks"
+    },
+    "a11f57fb49a6b544cbc00018ba908dab91ce5d61e22bf52fa3b8b6f7ccff45ce": {
+        "matches": [
+            "9a61195a31cf961e4c60fa557b6a2a67067b39379d03f805fdde493b383e01ca"
+        ],
+        "origin": "draw.io Dropbox SDK: HTTP routes"
+    },
+    "fccfef59964e001eda9582142506b875ded9e78c30dfbab2acbb960dfc0930b8": {
+        "matches": [
+            "122a1424771f67ebc7b1c76626737e7de187ad8ec5fbdf75335ef2317e3c863e"
+        ],
+        "origin": "path-to-regexp: HTTP route example"
+    }
+}

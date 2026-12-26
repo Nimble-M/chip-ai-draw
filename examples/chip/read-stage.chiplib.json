@@ -1,0 +1,45 @@
+{
+    "format": "chip-ai-draw/circuit-library",
+    "formatVersion": 1,
+    "modules": [
+        {
+            "id": "memory/read-stage",
+            "version": "1.0.0",
+            "name": "读数据寄存级",
+            "description": "DRAM / HBM read data stage. 在时钟上升沿寄存 DQ，输出 Q。",
+            "defaultBits": 8,
+            "width": 390,
+            "height": 190,
+            "ports": [
+                {
+                    "key": "dq",
+                    "name": "DQ",
+                    "direction": "in",
+                    "bits": "$bits"
+                },
+                {
+                    "key": "clk",
+                    "name": "CLK",
+                    "direction": "in",
+                    "role": "clock",
+                    "bits": 1
+                },
+                { "key": "q", "name": "Q", "direction": "out", "bits": "$bits" }
+            ],
+            "devices": [
+                {
+                    "key": "ff",
+                    "label": "RD",
+                    "x": 145,
+                    "y": 55,
+                    "config": { "type": "DFF", "bits": "$bits" }
+                }
+            ],
+            "wires": [
+                { "from": "self.dq", "to": "ff.d" },
+                { "from": "self.clk", "to": "ff.clk" },
+                { "from": "ff.q", "to": "self.q" }
+            ]
+        }
+    ]
+}

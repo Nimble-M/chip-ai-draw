@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.jpg binary
+*.woff2 binary
+*.pdf binary
+*.bat text eol=crlf
+*.cmd text eol=crlf
+.maintainer-hooks/pre-push text eol=lf

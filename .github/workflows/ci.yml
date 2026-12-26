@@ -1,0 +1,48 @@
+name: Verify source
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            packages/mcp-server/package-lock.json
+      - run: python3 -B scripts/release/publication_audit.py --ref HEAD
+      - run: python3 -B -m unittest discover -s tests/release
+      - name: Install dependencies and verify contributor Git settings
+        run: |
+          before=$(git config --local --get core.hooksPath || true)
+          npm ci
+          npm --prefix packages/mcp-server ci
+          test "$(git config --local --get core.hooksPath || true)" = "$before"
+          git init --quiet --bare "$RUNNER_TEMP/contributor.git"
+          git push --quiet "$RUNNER_TEMP/contributor.git" HEAD:refs/heads/contribution
+      - run: npm run check
+      - run: npm run check:types
+      - run: npm run test:ci
+      - run: npm --prefix packages/mcp-server test
+      - run: npm run dist:mcp
+      - run: python3 -B scripts/release/publication_audit.py -- release/chip-ai-draw-mcp.tgz
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/e2e/copilot.spec.ts tests/e2e/workbench-documents.spec.ts

@@ -1,0 +1,149 @@
+{
+    "format": "chip-ai-draw/circuit-library",
+    "formatVersion": 1,
+    "modules": [
+        {
+            "id": "team/masked-write",
+            "version": "1.1.0",
+            "name": "掩码写回级",
+            "description": "Masked write pipeline stage. 在写使能有效且低有效掩码 MASK_N 为低时，寄存输入数据；其他周期通过反馈保持原值。输入 WR_DATA，输出 RD_DATA。",
+            "defaultBits": 8,
+            "width": 690,
+            "height": 295,
+            "ports": [
+                {
+                    "key": "wr_data",
+                    "name": "WR_DATA",
+                    "direction": "in",
+                    "bits": "$bits",
+                    "side": "left",
+                    "position": 0.29
+                },
+                {
+                    "key": "wr_en",
+                    "name": "WR_EN",
+                    "direction": "in",
+                    "role": "enable",
+                    "bits": 1,
+                    "side": "left",
+                    "position": 0.55
+                },
+                {
+                    "key": "mask_n",
+                    "name": "MASK_N",
+                    "direction": "in",
+                    "role": "select",
+                    "bits": 1,
+                    "side": "left",
+                    "position": 0.8
+                },
+                {
+                    "key": "clk",
+                    "name": "CLK",
+                    "direction": "in",
+                    "role": "clock",
+                    "bits": 1,
+                    "side": "bottom",
+                    "position": 0.82
+                },
+                {
+                    "key": "rd_data",
+                    "name": "RD_DATA",
+                    "direction": "out",
+                    "bits": "$bits",
+                    "side": "right",
+                    "position": 0.38
+                }
+            ],
+            "devices": [
+                {
+                    "key": "inv",
+                    "label": "MASK_INV",
+                    "x": 65,
+                    "y": 194,
+                    "width": 76,
+                    "height": 43,
+                    "config": {
+                        "type": "NOT",
+                        "bits": 1
+                    }
+                },
+                {
+                    "key": "we",
+                    "label": "WRITE_GATE",
+                    "x": 195,
+                    "y": 150,
+                    "width": 100,
+                    "height": 65,
+                    "config": {
+                        "type": "AND",
+                        "bits": 1
+                    }
+                },
+                {
+                    "key": "mux",
+                    "label": "HOLD_MUX",
+                    "x": 345,
+                    "y": 60,
+                    "width": 90,
+                    "height": 85,
+                    "config": {
+                        "type": "MUX",
+                        "inputs": 2,
+                        "bits": "$bits"
+                    }
+                },
+                {
+                    "key": "ff",
+                    "label": "WRITE_FF",
+                    "x": 510,
+                    "y": 65,
+                    "width": 95,
+                    "height": 80,
+                    "config": {
+                        "type": "DFF",
+                        "bits": "$bits"
+                    }
+                }
+            ],
+            "wires": [
+                {
+                    "from": "self.mask_n",
+                    "to": "inv.in1"
+                },
+                {
+                    "from": "inv.out1",
+                    "to": "we.in2"
+                },
+                {
+                    "from": "self.wr_en",
+                    "to": "we.in1"
+                },
+                {
+                    "from": "we.out1",
+                    "to": "mux.s0"
+                },
+                {
+                    "from": "ff.q",
+                    "to": "mux.d0"
+                },
+                {
+                    "from": "self.wr_data",
+                    "to": "mux.d1"
+                },
+                {
+                    "from": "mux.y",
+                    "to": "ff.d"
+                },
+                {
+                    "from": "self.clk",
+                    "to": "ff.clk"
+                },
+                {
+                    "from": "ff.q",
+                    "to": "self.rd_data"
+                }
+            ]
+        }
+    ]
+}

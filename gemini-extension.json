@@ -1,0 +1,11 @@
+{
+    "name": "chip-ai-draw",
+    "version": "0.7.0",
+    "description": "Chip AI Draw MCP tools for editable chip and draw.io diagrams.",
+    "mcpServers": {
+        "chip-ai-draw": {
+            "command": "chip-ai-draw-mcp",
+            "args": []
+        }
+    }
+}

@@ -1,0 +1,24 @@
+Chip AI Draw
+https://github.com/Nimble-M/chip-ai-draw
+
+An independent derivative of Next AI Draw.io
+https://github.com/DayuanJiang/next-ai-draw-io
+Copyright 2024 Dayuan Jiang and the respective contributors.
+Upstream baseline c9dc5f5cc62e7e5a327a62b39027d80033e1548c (v0.5.1).
+
+Chip AI Draw additions and modifications (2026) by Nimble_Minion and
+contributors include the chip workbench, parametric arrays, architecture
+and circuit tools, shared libraries, Copilot, MCP and desktop packaging.
+MITNC-1.0 (LICENSE) applies only to original contributions for which the
+contributors hold licensing rights. The upstream code remains under the
+Apache License 2.0 (LICENSES/Apache-2.0.txt). Rights already granted in
+earlier releases and all independent third-party rights are unaffected.
+See MODIFICATIONS.md for provenance and changed files.
+
+Distributions include draw.io v32.0.2 (JGraph Ltd and contributors),
+Electron, Chromium, Next.js and additional third-party software under
+their own licenses. Retain the bundled notices. The draw.io icon sets
+and stencil libraries have separate terms concerning Atlassian products.
+https://github.com/jgraph/drawio/blob/v32.0.2/README.md#license
+
+This independent derivative does not imply endorsement by upstream authors.
