@@ -16,6 +16,7 @@ import {
     resolveLibraryModule,
 } from "./library-format.ts"
 import { validateLibraryModule } from "./library-instance.ts"
+import { requiredValue } from "./required.ts"
 import { chipToolDefinitions } from "./schema.ts"
 import { cell, cellId, label, openPage, parentId } from "./xml.ts"
 
@@ -165,7 +166,10 @@ export async function runWorkbenchTool(
                 action: "remove",
                 id: args.collection_id,
                 key: args.module_id
-                    ? libraryKey({ id: args.module_id, version: args.version! })
+                    ? libraryKey({
+                          id: args.module_id,
+                          version: requiredValue(args.version, "args.version"),
+                      })
                     : undefined,
             })
         } else {
@@ -195,7 +199,9 @@ export async function runWorkbenchTool(
             action: "merge",
             collection: {
                 id: args.collection_id,
-                name: target?.name ?? args.collection_name!,
+                name:
+                    target?.name ??
+                    requiredValue(args.collection_name, "args.collection_name"),
             },
             sources: args.source_collection_ids,
             requireExisting: !!target,

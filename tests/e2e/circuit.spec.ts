@@ -3,6 +3,7 @@ import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { expect, type Page, test } from "@playwright/test"
+import { fixtureValue } from "../fixture-value"
 import { getIframe, openApp, openDrawioFile, sendMessage } from "./lib/fixtures"
 import { sse } from "./lib/helpers"
 
@@ -51,7 +52,7 @@ async function save(page: Page, format: "drawio" | "svg" | "png" = "drawio") {
         .click()
     const downloading = page.waitForEvent("download")
     await dlg.getByRole("button", { name: "Export", exact: true }).click()
-    return readFile((await (await downloading).path())!)
+    return readFile(fixtureValue(await (await downloading).path()))
 }
 async function native(page: Page) {
     return getIframe(page).evaluate((el) => {
@@ -262,7 +263,7 @@ test("workbench → stdio MCP → internal agent → native module copy, file an
         const base = await native(page)
         expect(base.wires).toHaveLength(7)
         const mod = base.modules[0].id,
-            ff = base.devices.find((d) => d.config.type === "DFF")!
+            ff = fixtureValue(base.devices.find((d) => d.config.type === "DFF"))
         await page.getByLabel("电路对象", { exact: true }).selectOption(mod)
         await page.getByLabel("模块数据位宽", { exact: true }).fill("8")
         await page.getByRole("button", { name: "应用模块修改" }).click()
@@ -278,12 +279,17 @@ test("workbench → stdio MCP → internal agent → native module copy, file an
             )
             .toBe(true)
         // Change a real internal wire and a device position before copying the entire group.
-        const inner = base.wires.find(
-            (w) =>
-                w.target ===
-                base.pins.find((p) => p.parent === ff.id && p.key === "clk")!
-                    .id,
-        )!
+        const inner = fixtureValue(
+            base.wires.find(
+                (w) =>
+                    w.target ===
+                    fixtureValue(
+                        base.pins.find(
+                            (p) => p.parent === ff.id && p.key === "clk",
+                        ),
+                    ).id,
+            ),
+        )
         await getIframe(page).evaluate(
             (el, { ff, wire }) => {
                 const w = (el as HTMLIFrameElement).contentWindow as any,
@@ -298,7 +304,9 @@ test("workbench → stdio MCP → internal agent → native module copy, file an
         await expect
             .poll(async () => (await native(page)).modules.length)
             .toBe(2)
-        const clone = (await native(page)).modules.find((m) => m.id !== mod)!
+        const clone = fixtureValue(
+            (await native(page)).modules.find((m) => m.id !== mod),
+        )
         await page
             .getByLabel("电路对象", { exact: true })
             .selectOption(clone.id)
@@ -361,7 +369,7 @@ async function pointOnPin(page: Page, id: string) {
             y: bounds.y + bounds.height / 2,
         }
     }, id)
-    return { x: iframe!.x + p.x, y: iframe!.y + p.y }
+    return { x: fixtureValue(iframe).x + p.x, y: fixtureValue(iframe).y + p.y }
 }
 test("mouse connects real pin centers; native flip, rotate, resize, clipboard and undo keep terminals", async ({
     page,
@@ -376,10 +384,12 @@ test("mouse connects real pin centers; native flip, rotate, resize, clipboard an
     await expect.poll(async () => (await native(page)).devices.length).toBe(2)
     const data = await native(page),
         [gate, ff] = data.devices
-    const from = data.pins.find(
-            (p) => p.parent === gate.id && p.key === "out1",
-        )!.id,
-        to = data.pins.find((p) => p.parent === ff.id && p.key === "d")!.id
+    const from = fixtureValue(
+            data.pins.find((p) => p.parent === gate.id && p.key === "out1"),
+        ).id,
+        to = fixtureValue(
+            data.pins.find((p) => p.parent === ff.id && p.key === "d"),
+        ).id
     const a = await pointOnPin(page, from),
         b = await pointOnPin(page, to)
     await page.mouse.move(a.x, a.y)
@@ -468,7 +478,7 @@ test("mouse connects real pin centers; native flip, rotate, resize, clipboard an
     const copies = await native(page)
     expect(copies.devices).toHaveLength(4)
     expect(copies.wires).toHaveLength(2)
-    const cloned = copies.wires.find((w) => w.source !== from)!
+    const cloned = fixtureValue(copies.wires.find((w) => w.source !== from))
     expect(cloned.source).toBeTruthy()
     expect(cloned.target).toBeTruthy()
     expect(cloned.target).not.toBe(to)
@@ -630,21 +640,25 @@ test("opens the editable registered-sum example, edits its boundary mapping and 
             "image/svg+xml",
         ).documentElement
         return [
-            parseFloat(el.getAttribute("width")!),
-            parseFloat(el.getAttribute("height")!),
+            parseFloat(el.getAttribute("width") ?? ""),
+            parseFloat(el.getAttribute("height") ?? ""),
         ]
     }, svg.toString())
     const pngSize = [png.readUInt32BE(16), png.readUInt32BE(20)]
     expect(pngSize[0] / pngSize[1]).toBeCloseTo(svgSize[0] / svgSize[1], 1)
     await writeFile(info.outputPath("registered-sum.png"), png)
     await openCircuitPanel(page)
-    const sum = graph.pins.find(
-            (p) => p.parent === graph.modules[0].id && p.key === "sum",
-        )!,
-        carry = graph.pins.find(
-            (p) => p.parent === graph.modules[0].id && p.key === "carry",
-        )!
-    const internal = graph.wires.find((w) => w.target === sum.id)!
+    const sum = fixtureValue(
+            graph.pins.find(
+                (p) => p.parent === graph.modules[0].id && p.key === "sum",
+            ),
+        ),
+        carry = fixtureValue(
+            graph.pins.find(
+                (p) => p.parent === graph.modules[0].id && p.key === "carry",
+            ),
+        )
+    const internal = fixtureValue(graph.wires.find((w) => w.target === sum.id))
     await page.getByText("导线与扇出", { exact: true }).click()
     await page.getByLabel("编辑导线", { exact: true }).selectOption(internal.id)
     await page.getByLabel("目标端口", { exact: true }).selectOption(carry.id)
@@ -718,7 +732,9 @@ test("fan-out and batch width edits use named terminals; an occupied-pin reducti
     const data = await native(page),
         [src, gate, block] = data.devices
     const pin = (device: string, key: string) =>
-        data.pins.find((p) => p.parent === device && p.key === key)!.id
+        fixtureValue(
+            data.pins.find((p) => p.parent === device && p.key === key),
+        ).id
     const target1 = pin(gate.id, "in3"),
         target2 = pin(block.id, "in1")
     await page.getByText("导线与扇出", { exact: true }).click()
@@ -732,7 +748,7 @@ test("fan-out and batch width edits use named terminals; an occupied-pin reducti
     await page.getByRole("button", { name: "连接端口", exact: true }).click()
     await expect.poll(async () => (await native(page)).wires.length).toBe(2)
     const wires = (await native(page)).wires,
-        occupied = wires.find((w) => w.target === target1)!
+        occupied = fixtureValue(wires.find((w) => w.target === target1))
     await page.getByLabel("电路对象", { exact: true }).selectOption(gate.id)
     await page.getByLabel("数据输入数", { exact: true }).selectOption("2")
     await page.getByRole("button", { name: "应用器件修改" }).click()
@@ -891,7 +907,10 @@ test("visual palette, continuous placement, numbering, pin names and native hist
         )
         return { x, y, model: [p.x, p.y] }
     })
-    await page.mouse.click(f!.x + before.x, f!.y + before.y)
+    await page.mouse.click(
+        fixtureValue(f).x + before.x,
+        fixtureValue(f).y + before.y,
+    )
     await expect.poll(count).toBe(51)
     const last = await getIframe(page).evaluate((el) => {
         const g = ((el as HTMLIFrameElement).contentWindow as any).circuitUi
@@ -1075,7 +1094,7 @@ test("recommended selection fanout and page layout work, and native moves rerout
     await page.getByRole("button", { name: "连接端口", exact: true }).click()
     await expect.poll(async () => (await native(page)).wires.length).toBe(2)
     const w = await native(page),
-        sid = w.devices.find((d) => d.label === "SRC")!.id
+        sid = fixtureValue(w.devices.find((d) => d.label === "SRC")).id
     expect(
         w.wires.every(
             (edge) => w.pins.find((p) => p.id === edge.source)?.parent === sid,
@@ -1228,7 +1247,7 @@ test("a second user imports a hand-built library and retains its instances and c
     const download = page.waitForEvent("download")
     await lib.getByRole("button", { name: "导出此模块" }).click()
     const file = await download,
-        buffer = await readFile((await file.path())!)
+        buffer = await readFile(fixtureValue(await file.path()))
     const module = JSON.parse(buffer.toString()).modules[0]
     expect(module).toMatchObject({ id: "team/gate", name: "团队逻辑" })
     const other = await browser.newContext({

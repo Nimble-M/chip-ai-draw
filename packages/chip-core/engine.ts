@@ -1,4 +1,5 @@
 // Modified for Chip AI Draw (2026). See MODIFICATIONS.md.
+
 import { createArchitecture, editArchitecture } from "./architecture.ts"
 import { measureArchitectureRoutes } from "./architecture-routing.ts"
 import {
@@ -29,6 +30,7 @@ import { type LibraryModule, resolveLibraryModule } from "./library-format.ts"
 import { publicPins } from "./library-instance.ts"
 import { planModuleConnections } from "./placement-plan.ts"
 import { architecturePreset, presetParameters } from "./presets.ts"
+import { requiredEntry, requiredValue } from "./required.ts"
 import {
     chipToolDefinitions,
     isChipTool,
@@ -136,7 +138,7 @@ export function checkChipPage(root: Element): ChipIssue[] {
             )
             let collisions = 0
             for (const [index, el] of members.entries()) {
-                const key = el.getAttribute("chipKey")!
+                const key = requiredValue(el.getAttribute("chipKey"), "chipKey")
                 if (keys.has(key))
                     issues.push({
                         severity: "warning",
@@ -178,7 +180,7 @@ export function checkChipPage(root: Element): ChipIssue[] {
                         }
                 const bin = `${bx},${by}`
                 if (!bucket.has(bin)) bucket.set(bin, [])
-                bucket.get(bin)!.push(box)
+                requiredEntry(bucket, bin, "bucket entry").push(box)
             }
             if (collisions)
                 issues.push({

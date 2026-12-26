@@ -216,3 +216,51 @@ test("switching away from an active reply asks first and isolates late output", 
         page.getByText("Another question", { exact: true }),
     ).toHaveCount(0)
 })
+
+test("an unsent draft survives closing a tab and can be recovered once", async ({
+    context,
+    page,
+}) => {
+    await openApp(page, { path: "/en" })
+    const text = "Unsent drawing instructions " + "wire ".repeat(8000)
+    await page.getByTestId("chat-input").first().fill(text)
+    await expect
+        .poll(() =>
+            page.evaluate(async () => {
+                if (
+                    !(await indexedDB.databases()).some(
+                        (db) => db.name === "chip-ai-draw-drafts",
+                    )
+                )
+                    return 0
+                return new Promise<number>((resolve, reject) => {
+                    const db = indexedDB.open("chip-ai-draw-drafts")
+                    db.onerror = () => reject(db.error)
+                    db.onsuccess = () => {
+                        const req = db.result
+                            .transaction("drafts")
+                            .objectStore("drafts")
+                            .getAll()
+                        req.onsuccess = () =>
+                            resolve(req.result[0]?.text.length ?? 0)
+                        req.onerror = () => reject(req.error)
+                        db.result.close()
+                    }
+                })
+            }),
+        )
+        .toBe(text.length)
+    await page.close()
+    const tab = await context.newPage()
+    await openApp(tab, { path: "/en" })
+    await tab.getByTestId("switch-chat").click()
+    await tab.getByTestId("recover-draft").click()
+    const editor = tab.getByTestId("chat-input").first()
+    await expect(editor).toHaveValue(text)
+    await editor.fill("")
+    await tab.reload()
+    await expect(editor).toHaveValue("")
+    await tab.getByTestId("switch-chat").click()
+    await expect(tab.getByTestId("session-list")).toBeVisible()
+    await expect(tab.getByTestId("recover-draft")).toHaveCount(0)
+})

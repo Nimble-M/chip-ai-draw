@@ -1,6 +1,8 @@
 // Modified for Chip AI Draw (2026). See MODIFICATIONS.md.
+
 import { inflateRaw } from "pako"
 import type { Rect } from "./geometry.ts"
+import { requiredValue } from "./required.ts"
 
 const BLANK =
     '<mxfile><diagram id="page-1" name="Chip"><mxGraphModel grid="1" gridSize="10"><root><mxCell id="0"/><mxCell id="1" parent="0"/></root></mxGraphModel></diagram></mxfile>'
@@ -24,10 +26,13 @@ export function parseFile(xml: string): Document {
     if (doc.querySelector("parsererror")) throw new Error("Invalid diagram XML")
     if (doc.documentElement.tagName === "mxGraphModel") {
         const wrapper = new DOMParser().parseFromString(BLANK, "text/xml")
-        const page = wrapper.querySelector("diagram")!
+        const page = requiredValue(
+            wrapper.querySelector("diagram"),
+            "diagram element",
+        )
         page.replaceChild(
             wrapper.importNode(doc.documentElement, true),
-            page.firstChild!,
+            requiredValue(page.firstChild, "page.firstChild"),
         )
         return wrapper
     }
@@ -52,7 +57,9 @@ export function openPage(xml: string, pageId?: string | null) {
 export const serialize = (node: Node) =>
     new XMLSerializer().serializeToString(node)
 export const cell = (el: Element) =>
-    el.tagName === "mxCell" ? el : el.querySelector("mxCell")!
+    el.tagName === "mxCell"
+        ? el
+        : requiredValue(el.querySelector("mxCell"), "diagram element")
 export const cellId = (el: Element) =>
     el.getAttribute("id") || cell(el)?.getAttribute("id") || ""
 export const parentId = (el: Element) => cell(el)?.getAttribute("parent") || "1"

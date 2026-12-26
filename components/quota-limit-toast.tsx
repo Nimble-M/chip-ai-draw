@@ -103,17 +103,15 @@ export function QuotaLimitToast({
                     </button>
                 )}
                 {!isSelfHosted && (
-                    <>
-                        <a
-                            href="https://github.com/Nimble-M/chip-ai-draw"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-border text-foreground hover:bg-muted transition-colors"
-                        >
-                            <GitHubIcon className="w-3.5 h-3.5" />
-                            {dict.quota.selfHost}
-                        </a>
-                    </>
+                    <a
+                        href="https://github.com/Nimble-M/chip-ai-draw"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-border text-foreground hover:bg-muted transition-colors"
+                    >
+                        <GitHubIcon className="w-3.5 h-3.5" />
+                        {dict.quota.selfHost}
+                    </a>
                 )}
             </div>
         </div>

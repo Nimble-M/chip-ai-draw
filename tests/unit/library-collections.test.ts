@@ -21,6 +21,7 @@ import {
     openPage,
     parentId,
 } from "@/packages/chip-core/xml"
+import { fixtureValue } from "../fixture-value"
 
 const sample = parseLibrary(
     readFileSync("examples/chip/read-stage.chiplib.json", "utf8"),
@@ -59,9 +60,9 @@ it("migrates old libraries and enforces portable capacity and global immutable v
         modules: 257,
         versions: 259,
     })
-    expect(resolveLibraryModule(shared.at(-1)!.modules, "m0").version).toBe(
-        "1.10.0",
-    )
+    expect(
+        resolveLibraryModule(fixtureValue(shared.at(-1)).modules, "m0").version,
+    ).toBe("1.10.0")
     const empty = parseLibrary(
         JSON.stringify(libraryFile([], { id: "empty", name: "空库" })),
     )
@@ -107,8 +108,12 @@ it("exports an ordinary selection including native group children and internal w
         )
     expect(edges).toHaveLength(2)
     for (const [i, e] of edges.entries()) {
-        const a = map.get(cell(e).getAttribute("source")!)!,
-            b = map.get(cell(e).getAttribute("target")!)!
+        const a = fixtureValue(
+                map.get(fixtureValue(cell(e).getAttribute("source"))),
+            ),
+            b = fixtureValue(
+                map.get(fixtureValue(cell(e).getAttribute("target"))),
+            )
         expect(parentId(a)).toBe(parentId(b))
         expect(absoluteGeometry(b, map)).toMatchObject({
             x: 530 + i * 400,

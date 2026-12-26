@@ -25,6 +25,7 @@ import {
 } from "@/packages/chip-core/xml.ts"
 import { editDiagram } from "@/packages/mcp-server/src/edit-diagram.ts"
 import { validateAndFixXml } from "@/packages/mcp-server/src/xml-validation.ts"
+import { fixtureValue } from "../fixture-value"
 
 const create = (parameters: object = {}, xml = "", pageId?: string) =>
     executeChipTool("create_chip_array", { parameters }, xml, pageId)
@@ -34,9 +35,10 @@ const update = (xml: string, parameters: object, extra: object = {}) =>
         { array_id: "chip-array-1", parameters, ...extra },
         xml,
     )
-const groupOf = (xml: string) => byId(openPage(xml).root).get("chip-array-1")!
+const groupOf = (xml: string) =>
+    fixtureValue(byId(openPage(xml).root).get("chip-array-1"))
 const siteOf = (xml: string, key = "r1c1") =>
-    byId(openPage(xml).root).get(`chip-array-1-${key}`)!
+    fixtureValue(byId(openPage(xml).root).get(`chip-array-1-${key}`))
 
 describe("chip arrays: data-free concepts and exact parameter geometry", () => {
     it("creates a workbench preset and resolves exact site keys beyond the inspection preview", () => {
@@ -80,7 +82,7 @@ describe("chip arrays: data-free concepts and exact parameter geometry", () => {
         const again = update(made.xml, { assignments })
         expect(JSON.parse(again.output).verification.sites).toEqual(saved.sites)
         const { doc, root } = openPage(again.xml)
-        byId(root).get(saved.sites[0].id)!.remove()
+        fixtureValue(byId(root).get(saved.sites[0].id)).remove()
         const missing = update(serialize(doc), { assignments })
         expect(JSON.parse(missing.output).verification).toMatchObject({
             ok: false,
@@ -158,7 +160,10 @@ describe("chip arrays: data-free concepts and exact parameter geometry", () => {
         })
         const output = generateArray(spec)
         expect(output.sites).toHaveLength(19)
-        expect(output.sites.find((s) => s.key === "r2c3")!.coordinateX).toBe(80)
+        expect(
+            fixtureValue(output.sites.find((s) => s.key === "r2c3"))
+                .coordinateX,
+        ).toBe(80)
     })
     it("uses physical units and changes their representation without moving sites", () => {
         const spec = newArraySpec({
@@ -308,14 +313,14 @@ describe("native hand editing → dialogue patch → file round trip", () => {
     it("allows a requested signal/color correction while retaining unrelated hand edits", () => {
         const created = create({ rows: 2, columns: 2, showLabels: true })
         const { doc, root } = openPage(created.xml),
-            site = byId(root).get("chip-array-1-r1c1")!
+            site = fixtureValue(byId(root).get("chip-array-1-r1c1"))
         setLabel(site, "Hand label")
         cell(site).setAttribute(
             "style",
-            cell(site)
-                .getAttribute("style")!
-                .replace(/fillColor=[^;]+/, "fillColor=#AABBCC") +
-                "fontStyle=1;",
+            fixtureValue(cell(site).getAttribute("style")).replace(
+                /fillColor=[^;]+/,
+                "fillColor=#AABBCC",
+            ) + "fontStyle=1;",
         )
         setGeometry(site, { ...geometry(site), x: 49 })
         const changed = update(serialize(doc), {
@@ -333,7 +338,7 @@ describe("native hand editing → dialogue patch → file round trip", () => {
         const original = create({ rows: 3, columns: 3 })
         const { doc, root } = openPage(original.xml),
             map = byId(root)
-        const first = map.get("chip-array-1-r1c1")!,
+        const first = fixtureValue(map.get("chip-array-1-r1c1")),
             before = geometry(first)
         setGeometry(first, {
             ...before,
@@ -344,12 +349,13 @@ describe("native hand editing → dialogue patch → file round trip", () => {
         setLabel(first, "Manually named")
         cell(first).setAttribute(
             "style",
-            cell(first)
-                .getAttribute("style")!
-                .replace(/fillColor=[^;]+/, "fillColor=#AABBCC"),
+            fixtureValue(cell(first).getAttribute("style")).replace(
+                /fillColor=[^;]+/,
+                "fillColor=#AABBCC",
+            ),
         )
         first.setAttribute("link", "https://example.com/spec")
-        map.get("chip-array-1-r2c2")!.remove()
+        fixtureValue(map.get("chip-array-1-r2c2")).remove()
         const annotation = doc.createElement("mxCell")
         for (const [k, v] of Object.entries({
             id: "note",
@@ -393,8 +399,8 @@ describe("native hand editing → dialogue patch → file round trip", () => {
         const created = create()
         const { doc, root } = openPage(created.xml),
             map = byId(root)
-        const group = map.get("chip-array-1")!,
-            site = map.get("chip-array-1-r1c1")!
+        const group = fixtureValue(map.get("chip-array-1")),
+            site = fixtureValue(map.get("chip-array-1-r1c1"))
         setGeometry(group, { ...geometry(group), x: 420, y: 270 })
         setGeometry(site, { ...geometry(site), x: 100 })
         doc.documentElement.setAttribute("customProject", "HBM lab")
@@ -450,8 +456,8 @@ describe("native hand editing → dialogue patch → file round trip", () => {
         const created = create({ rows: 2, columns: 2 }),
             { doc, root } = openPage(created.xml),
             map = byId(root)
-        const first = map.get("chip-array-1-r1c1")!,
-            other = map.get("chip-array-1-r2c2")!
+        const first = fixtureValue(map.get("chip-array-1-r1c1")),
+            other = fixtureValue(map.get("chip-array-1-r2c2"))
         setGeometry(other, geometry(first))
         expect(
             inspectChipDiagram(serialize(doc)).issues.some(
@@ -528,14 +534,14 @@ describe("legacy architecture migration and CSV mappings", () => {
             "",
         )
         const objects = elements(openPage(created.xml).root),
-            container = objects.find(
-                (e) => e.getAttribute("chipNodeKey") === "c",
-            )!
+            container = fixtureValue(
+                objects.find((e) => e.getAttribute("chipNodeKey") === "c"),
+            )
         const members = objects
             .filter((e) =>
                 ["a", "b"].includes(e.getAttribute("chipNodeKey") || ""),
             )
-            .map((e) => e.getAttribute("id")!)
+            .map((e) => fixtureValue(e.getAttribute("id")))
         const column = executeChipTool(
             "edit_chip_architecture",
             {
@@ -546,11 +552,11 @@ describe("legacy architecture migration and CSV mappings", () => {
             created.xml,
         )
         const map = byId(openPage(column.xml).root)
-        expect(geometry(map.get(members[0])!).x).toBe(
-            geometry(map.get(members[1])!).x,
+        expect(geometry(fixtureValue(map.get(members[0]))).x).toBe(
+            geometry(fixtureValue(map.get(members[1]))).x,
         )
-        expect(geometry(map.get(members[0])!).y).toBeLessThan(
-            geometry(map.get(members[1])!).y,
+        expect(geometry(fixtureValue(map.get(members[0]))).y).toBeLessThan(
+            geometry(fixtureValue(map.get(members[1]))).y,
         )
         const colored = executeChipTool(
             "edit_chip_architecture",
@@ -614,9 +620,11 @@ describe("legacy architecture migration and CSV mappings", () => {
         expect(result.xml).toContain('chipRoute="orthogonal"')
         expect(validateAndFixXml(result.xml, { strict: true }).valid).toBe(true)
         const root = openPage(result.xml).root
-        const child = elements(root).find(
-            (e) => e.getAttribute("chipNodeKey") === "opaque-b",
-        )!
+        const child = fixtureValue(
+            elements(root).find(
+                (e) => e.getAttribute("chipNodeKey") === "opaque-b",
+            ),
+        )
         expect(geometry(child).x).toBe(50)
     })
     it("creates HBM/DRAM templates as editable nodes and correctly anchored native edges", () => {
@@ -680,9 +688,11 @@ describe("legacy architecture migration and CSV mappings", () => {
             first.xml,
         )
         const before = openPage(combined.xml),
-            frozen = elements(before.root).find(
-                (e) => e.getAttribute("chipNodeKey") === "a",
-            )!
+            frozen = fixtureValue(
+                elements(before.root).find(
+                    (e) => e.getAttribute("chipNodeKey") === "a",
+                ),
+            )
         const arranged = executeChipTool(
             "edit_chip_architecture",
             { action: "layout" },
@@ -694,9 +704,11 @@ describe("legacy architecture migration and CSV mappings", () => {
         )
         expect(
             geometry(
-                byId(openPage(arranged.xml).root).get(
-                    frozen.getAttribute("id")!,
-                )!,
+                fixtureValue(
+                    byId(openPage(arranged.xml).root).get(
+                        fixtureValue(frozen.getAttribute("id")),
+                    ),
+                ),
             ),
         ).toEqual(geometry(frozen))
     })
@@ -722,11 +734,11 @@ it("quotes two terminals of the same actual architecture wire after native hand 
     )
     const { root, doc } = openPage(created.xml),
         ids = byId(root)
-    const wire = cell(ids.get(edge.id)!),
+    const wire = cell(fixtureValue(ids.get(edge.id))),
         target = receipt.connections.find(
             (e: { target: string }) => e.target !== edge.target,
         ).target
-    setLabel(ids.get(target)!, "Hand target")
+    setLabel(fixtureValue(ids.get(target)), "Hand target")
     wire.setAttribute("target", target)
     wire.setAttribute("style", "startArrow=block;endArrow=none;")
     const updated = JSON.parse(

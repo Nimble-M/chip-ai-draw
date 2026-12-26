@@ -1,6 +1,7 @@
 // Modified for Chip AI Draw (2026). See MODIFICATIONS.md.
 
 import { nodeKind, routeArchitecture } from "./architecture-routing.ts"
+import { requiredEntry } from "./required.ts"
 
 export { routeArchitecture } from "./architecture-routing.ts"
 
@@ -53,7 +54,7 @@ export function createArchitecture(root: Element, spec: ArchitectureSpec) {
                 throw new Error("Cyclic container relationship")
             visited.add(parent)
             const p = source.get(parent)
-            if (!p || p.kind !== "container")
+            if (p?.kind !== "container")
                 throw new Error(`Invalid parent: ${parent}`)
             parent = p.parent
         }
@@ -91,16 +92,18 @@ export function createArchitecture(root: Element, spec: ArchitectureSpec) {
     const added = new Set<string>()
     const add = (key: string) => {
         if (added.has(key)) return
-        const n = source.get(key)!
+        const n = requiredEntry(source, key, "source entry")
         if (n.parent) add(n.parent)
         const category = n.category ? spec.categories[n.category] : undefined
-        const pos = allPositions.get(key)!,
-            p = n.parent ? allPositions.get(n.parent)! : { x: 0, y: 0 }
+        const pos = requiredEntry(allPositions, key, "allPositions entry"),
+            p = n.parent
+                ? requiredEntry(allPositions, n.parent, "allPositions entry")
+                : { x: 0, y: 0 }
         const size = DEFAULT_SIZES[n.kind]
         const el = makeCell(
             root.ownerDocument,
-            keys.get(key)!,
-            n.parent ? keys.get(n.parent)! : layer,
+            requiredEntry(keys, key, "keys entry"),
+            n.parent ? requiredEntry(keys, n.parent, "keys entry") : layer,
             {
                 x: pos.x - p.x,
                 y: pos.y - p.y,
@@ -142,8 +145,8 @@ export function createArchitecture(root: Element, spec: ArchitectureSpec) {
         edge.setAttribute("id", `${prefix}-e${i + 1}`)
         edge.setAttribute("parent", layer)
         edge.setAttribute("edge", "1")
-        edge.setAttribute("source", keys.get(e.source)!)
-        edge.setAttribute("target", keys.get(e.target)!)
+        edge.setAttribute("source", requiredEntry(keys, e.source, "keys entry"))
+        edge.setAttribute("target", requiredEntry(keys, e.target, "keys entry"))
         edge.setAttribute("value", text(e.label))
         const arrow =
             e.direction === "backward"
@@ -239,7 +242,7 @@ export function layoutArchitecture(root: Element, ids: string[] = []) {
     for (const el of selected) {
         const parent = parentId(el)
         if (!groups.has(parent)) groups.set(parent, [])
-        groups.get(parent)!.push(el)
+        requiredEntry(groups, parent, "groups entry").push(el)
     }
     const edges = elements(root)
         .filter((e) => cell(e).getAttribute("edge") === "1")
@@ -284,7 +287,7 @@ export function layoutArchitecture(root: Element, ids: string[] = []) {
         const result = arrangeNodes(nodes, pairs)
         for (const n of result.nodes)
             if (!n.locked) {
-                const el = map.get(n.id)!
+                const el = requiredEntry(map, n.id, "map entry")
                 const before = geometry(el)
                 if (
                     before.x !== n.x ||

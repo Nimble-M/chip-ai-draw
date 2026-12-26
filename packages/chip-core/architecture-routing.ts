@@ -1,5 +1,6 @@
 import { styleOf } from "./circuit-graph.ts"
 import { type Point, sharedLength, type Track } from "./orthogonal-path.ts"
+import { requiredValue } from "./required.ts"
 import {
     connectionPorts,
     horizontalLabel,
@@ -151,7 +152,10 @@ export function measureArchitectureRoutes(root: Element) {
                 (startDirection[0] + 1) / 2 ||
             Number(styleOf(el, "entryX") ?? -1) !== (endDirection[0] + 1) / 2 ||
             (points[1][0] - points[0][0]) * startDirection[0] <= 0 ||
-            (points.at(-2)![0] - points.at(-1)![0]) * endDirection[0] <= 0
+            (requiredValue(points.at(-2), "route point")[0] -
+                requiredValue(points.at(-1), "route point")[0]) *
+                endDirection[0] <=
+                0
         const sharedPixels = tracks.reduce(
             (sum, t) =>
                 sum +
@@ -166,8 +170,9 @@ export function measureArchitectureRoutes(root: Element) {
             points[0][1],
         ]
         boxPath[boxPath.length - 1] = [
-            points.at(-1)![0] - Number(styleOf(el, "entryDx") ?? 0),
-            points.at(-1)![1],
+            requiredValue(points.at(-1), "route point")[0] -
+                Number(styleOf(el, "entryDx") ?? 0),
+            requiredValue(points.at(-1), "route point")[1],
         ]
         const shapeHits = routeScore(
             boxPath,

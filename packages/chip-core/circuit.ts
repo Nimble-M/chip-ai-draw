@@ -14,6 +14,7 @@ import { routeCircuitWires } from "./circuit-wire-paths.ts"
 import { arrangeNodes, type Pair } from "./layout.ts"
 import { type LibraryModule, resolveLibraryModule } from "./library-format.ts"
 import { instantiateLibrary } from "./library-instance.ts"
+import { requiredEntry, requiredValue } from "./required.ts"
 import {
     cell,
     cellId,
@@ -71,15 +72,18 @@ function duplicate(g: CircuitGraph, ids: string[], dx?: number, dy = 0) {
         const e = g.get(id),
             copy = e.cloneNode(true) as Element,
             mx = cell(copy)
-        copy.setAttribute("id", remap.get(id)!)
+        copy.setAttribute("id", requiredEntry(remap, id, "remap entry"))
         const parent = remap.get(parentId(e))
         if (parent) mx.setAttribute("parent", parent)
         for (const key of ["source", "target"]) {
             const peer = mx.getAttribute(key)
-            if (peer && remap.has(peer)) mx.setAttribute(key, remap.get(peer)!)
+            if (peer && remap.has(peer))
+                mx.setAttribute(key, requiredEntry(remap, peer, "remap entry"))
             const port = styleOf(e, key + "Port")
             if (port && remap.has(port))
-                patchStyle(copy, { [key + "Port"]: remap.get(port)! })
+                patchStyle(copy, {
+                    [key + "Port"]: requiredEntry(remap, port, "remap entry"),
+                })
         }
         if (!parent && mx.getAttribute("vertex") === "1") {
             const rect = geometry(e)
@@ -100,7 +104,7 @@ function duplicate(g: CircuitGraph, ids: string[], dx?: number, dy = 0) {
         if (!parent && mx.getAttribute("vertex") === "1") g.fitMember(copy)
     }
     return {
-        ids: roots.map((e) => remap.get(cellId(e))!),
+        ids: roots.map((e) => requiredEntry(remap, cellId(e), "remap entry")),
         mapping: Object.fromEntries(remap),
     }
 }
@@ -110,7 +114,7 @@ function signalOrder(ids: string[], edges: Pair[]) {
         incoming = new Map(ids.map((id) => [id, 0])),
         outputs = new Map<string, string[]>()
     for (const [s, t] of edges) {
-        incoming.set(t, incoming.get(t)! + 1)
+        incoming.set(t, requiredEntry(incoming, t, "incoming entry") + 1)
         const next = outputs.get(s) ?? []
         next.push(t)
         outputs.set(s, next)
@@ -119,11 +123,14 @@ function signalOrder(ids: string[], edges: Pair[]) {
     while (remaining.size) {
         const id =
             [...remaining].find((i) => !incoming.get(i)) ??
-            remaining.values().next().value!
+            requiredValue(remaining.values().next().value, "diagram value")
         remaining.delete(id)
         result.push(id)
         for (const next of outputs.get(id) ?? [])
-            incoming.set(next, incoming.get(next)! - 1)
+            incoming.set(
+                next,
+                requiredEntry(incoming, next, "incoming entry") - 1,
+            )
     }
     return result
 }
@@ -138,7 +145,7 @@ function layout(
         ? g
               .members(op.module)
               .filter((e) => kind(e) === "device" || kind(e) === "module")
-        : selected(g, op.ids!)
+        : selected(g, requiredValue(op.ids, "op.ids"))
     if (new Set(group.map(parentId)).size > 1)
         throw new Error("请在同一图层或同一模块内选择布局对象")
     const nodes = group.map((e) => ({
@@ -154,7 +161,8 @@ function layout(
         const project = (id: string) => {
             let e = g.map.get(id)
             if (!isTerminal(e)) return null
-            if (kind(e) === "pin") e = g.map.get(parentId(e!))
+            if (kind(e) === "pin")
+                e = g.map.get(parentId(requiredValue(e, "e")))
             if (e && ids.has(cellId(e))) return cellId(e)
             return e && ids.has(parentId(e)) ? parentId(e) : null
         }

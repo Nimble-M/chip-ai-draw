@@ -10,6 +10,7 @@ import {
     setGeometry,
     setLabel,
 } from "@/packages/chip-core/xml.ts"
+import { fixtureValue } from "../fixture-value"
 
 const edit = (operations: object[], xml = "", revision?: string) =>
     executeChipTool(
@@ -50,9 +51,9 @@ describe("native digital circuits", () => {
         )
         const map = byId(openPage(result.xml).root)
         for (const d of gates)
-            expect(cell(map.get(d.id)!).getAttribute("style")).toContain(
-                "shape=mxgraph.electrical.logic_gates.logic_gate;",
-            )
+            expect(
+                cell(fixtureValue(map.get(d.id))).getAttribute("style"),
+            ).toContain("shape=mxgraph.electrical.logic_gates.logic_gate;")
         const [seq, mux] = inspect(
             edit([
                 create("REGISTER", "@r", {
@@ -210,10 +211,13 @@ describe("native digital circuits", () => {
         })
         const { root, doc } = openPage(p.xml),
             map = byId(root)
-        setGeometry(map.get(source)!, { ...geometry(map.get(source)!), x: 850 })
-        cell(map.get(j)!).setAttribute(
+        setGeometry(fixtureValue(map.get(source)), {
+            ...geometry(fixtureValue(map.get(source))),
+            x: 850,
+        })
+        cell(fixtureValue(map.get(j))).setAttribute(
             "style",
-            cell(map.get(j)!).getAttribute("style") + "locked=1;",
+            cell(fixtureValue(map.get(j))).getAttribute("style") + "locked=1;",
         )
         const prior = serialize(doc)
         for (const mode of [
@@ -275,7 +279,7 @@ describe("native digital circuits", () => {
             expect(snap.warnings).toEqual([])
             const { root, doc } = openPage(o.xml),
                 map = byId(root)
-            const member = map.get(snap.devices[0].id)!
+            const member = fixtureValue(map.get(snap.devices[0].id))
             setLabel(member, "manual")
             setGeometry(member, { ...geometry(member), x: 199, y: 75 })
             const pruned = edit(
@@ -466,7 +470,9 @@ it("numbers new siblings using native labels, keeps fixed labels, and retains se
         pin = a.pins.find((p: any) => p.key === "out1")
     expect(a.showPinNames).toBe(false)
     expect(
-        cell(byId(openPage(r.xml).root).get(pin.id)!).getAttribute("style"),
+        cell(fixtureValue(byId(openPage(r.xml).root).get(pin.id))).getAttribute(
+            "style",
+        ),
     ).toContain("noLabel=1")
     const v = edit(
         [
@@ -514,7 +520,7 @@ it("uses the intended truth tables for memory predecode, column select, byte par
                 inputs.map((p: any, i: number) => [p.id, (v >> i) & 1]),
             )
             const read = (pin: string): number => {
-                if (values.has(pin)) return values.get(pin)!
+                if (values.has(pin)) return fixtureValue(values.get(pin))
                 const src = incoming.get(pin)
                 if (src) return read(src)
                 const d = parents.get(pin)

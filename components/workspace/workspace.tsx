@@ -542,16 +542,14 @@ function WorkspaceLayout() {
                                 {panelVisible && <ChatPanel />}
 
                                 {showHero && (
-                                    <>
-                                        <div className="absolute inset-0 z-10 overflow-y-auto bg-canvas">
-                                            <div className="flex min-h-full items-center">
-                                                <LobbyHero
-                                                    onOpenFile={openFile}
-                                                    onDrawYourself={dismissHero}
-                                                />
-                                            </div>
+                                    <div className="absolute inset-0 z-10 overflow-y-auto bg-canvas">
+                                        <div className="flex min-h-full items-center">
+                                            <LobbyHero
+                                                onOpenFile={openFile}
+                                                onDrawYourself={dismissHero}
+                                            />
                                         </div>
-                                    </>
+                                    </div>
                                 )}
                             </>
                         )}

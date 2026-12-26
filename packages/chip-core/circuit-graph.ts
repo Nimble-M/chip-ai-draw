@@ -1,4 +1,5 @@
 import type { DeviceConfig, Pin } from "./circuit-devices.ts"
+import { requiredEntry, requiredValue } from "./required.ts"
 import {
     byId,
     cell,
@@ -14,7 +15,7 @@ import {
 
 export const kind = (e?: Element) => e?.getAttribute("chipKind")
 export const configOf = (e: Element): DeviceConfig =>
-    JSON.parse(e.getAttribute("chipConfig")!)
+    JSON.parse(requiredValue(e.getAttribute("chipConfig"), "chipConfig"))
 export const isJunction = (e: Element) =>
     kind(e) === "device" && configOf(e).type === "JUNCTION"
 export const isTerminal = (e?: Element) =>
@@ -68,7 +69,7 @@ export class CircuitGraph {
     layer() {
         const id = drawingLayer(this.root)
         if (!this.map.has(id)) {
-            const layer = byId(this.root).get(id)!
+            const layer = requiredEntry(byId(this.root), id, "layer")
             this.map.set(id, layer)
             this.indexChild(layer)
         }
@@ -212,7 +213,7 @@ export function pinDetails(e: Element) {
     const shown = label(e)
     return {
         id: cellId(e),
-        key: e.getAttribute("chipPin")!,
+        key: requiredValue(e.getAttribute("chipPin"), "chipPin"),
         name:
             suffix && shown.endsWith(suffix)
                 ? shown.slice(0, -suffix.length)
@@ -263,7 +264,7 @@ export function moduleDetails(g: CircuitGraph, e: Element) {
         id: cellId(e),
         parent: parentId(e),
         label: label(e),
-        template: e.getAttribute("chipTemplate")!,
+        template: requiredValue(e.getAttribute("chipTemplate"), "chipTemplate"),
         libraryId: e.getAttribute("chipLibraryId") ?? undefined,
         libraryVersion: e.getAttribute("chipLibraryVersion") ?? undefined,
         parameterized: e.hasAttribute("chipLibraryParametric")
@@ -418,7 +419,10 @@ export function circuitSnapshot(g: CircuitGraph, id?: string) {
     for (const net of nets)
         if (net.drivers.length > 1)
             warnings.push({
-                id: net.wires.find((id) => visibleIds.has(id))!,
+                id: requiredValue(
+                    net.wires.find((id) => visibleIds.has(id)),
+                    "matching item",
+                ),
                 message: "同一网络上有多个输出驱动 · " + net.drivers.join(", "),
             })
     return { warnings, devices, modules, wires: visible, nets }

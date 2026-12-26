@@ -145,7 +145,7 @@ export async function POST(req: Request) {
             article = null
         }
 
-        if (!article || !article.content) {
+        if (!article?.content) {
             return NextResponse.json(
                 { error: "Could not extract content from URL" },
                 { status: 400 },

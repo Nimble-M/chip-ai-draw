@@ -3,6 +3,7 @@ import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { expect, type Locator, type Page, test } from "@playwright/test"
+import { fixtureValue } from "../fixture-value"
 import { getIframe, openApp, openDrawioFile } from "./lib/fixtures"
 
 test.use({ viewport: { width: 1600, height: 1000 } })
@@ -98,9 +99,11 @@ test("drag native devices, built-ins, arrays and architecture across the frame",
         )
         .toBe(1)
     expect(target).toBeTruthy()
-    const device = (await cells(page)).find((c) => c.kind === "device")!
-    expect(Math.abs(device.x - target!.x)).toBeLessThanOrEqual(10)
-    expect(Math.abs(device.y - target!.y)).toBeLessThanOrEqual(10)
+    const device = fixtureValue(
+        (await cells(page)).find((c) => c.kind === "device"),
+    )
+    expect(Math.abs(device.x - fixtureValue(target).x)).toBeLessThanOrEqual(10)
+    expect(Math.abs(device.y - fixtureValue(target).y)).toBeLessThanOrEqual(10)
     await pane.getByText("插入电路模块", { exact: true }).click()
     const gallery = pane.getByRole("group", { name: "电路模板图形库" })
     await expect(gallery.locator("img").first()).toBeVisible()
@@ -169,7 +172,7 @@ test("imports multiple named libraries, selects exact versions, copies membershi
     const download = page.waitForEvent("download")
     await lib.getByRole("button", { name: "导出整个库" }).click()
     const exported = JSON.parse(
-        await readFile((await (await download).path())!, "utf8"),
+        await readFile(fixtureValue(await (await download).path()), "utf8"),
     )
     expect(exported).toMatchObject({
         formatVersion: 2,
@@ -196,9 +199,9 @@ test("imports multiple named libraries, selects exact versions, copies membershi
     await expect(lib.getByRole("status")).toContainText(
         "合并完成，新增 1 个版本",
     )
-    const before = await page.evaluate(() => window.chipWorkspaceClose!.dirty())
+    const before = await page.evaluate(() => window.chipWorkspaceClose?.dirty())
     expect(before).toBe(true)
-    const id = (await cells(page)).find((c) => c.version)!.id
+    const id = fixtureValue((await cells(page)).find((c) => c.version)).id
     await getIframe(page).evaluate((el, id) => {
         const g = ((el as HTMLIFrameElement).contentWindow as any).libTestUi
             .editor.graph
@@ -208,8 +211,9 @@ test("imports multiple named libraries, selects exact versions, copies membershi
     const partial = page.waitForEvent("download")
     await lib.getByRole("button", { name: "直接导出选区为库文件" }).click()
     expect(
-        JSON.parse(await readFile((await (await partial).path())!, "utf8"))
-            .modules[0].name,
+        JSON.parse(
+            await readFile(fixtureValue(await (await partial).path()), "utf8"),
+        ).modules[0].name,
     ).toBe("选区寄存级")
     await expect(lib.locator("summary").first()).toContainText(
         "1 个模块 · 2 个版本",
@@ -337,7 +341,7 @@ test("opens a saved file clean, detects live edits and clears the close prompt a
     await openDrawioFile(page, "clean.drawio", sample)
     await expect(page.getByTestId("diagram-title")).toHaveText("clean")
     await expect
-        .poll(() => page.evaluate(() => window.chipWorkspaceClose!.dirty()))
+        .poll(() => page.evaluate(() => window.chipWorkspaceClose?.dirty()))
         .toBe(false)
     await page
         .getByTestId("chip-panel")
@@ -345,14 +349,14 @@ test("opens a saved file clean, detects live edits and clears the close prompt a
         .click()
     await drag(page, page.getByLabel("选择 XOR 图形"))
     await expect
-        .poll(() => page.evaluate(() => window.chipWorkspaceClose!.dirty()))
+        .poll(() => page.evaluate(() => window.chipWorkspaceClose?.dirty()))
         .toBe(true)
     await getIframe(page).evaluate((el) => {
         ;(el as HTMLIFrameElement).contentWindow?.focus()
     })
     await page.keyboard.press("Control+z")
     await expect
-        .poll(() => page.evaluate(() => window.chipWorkspaceClose!.dirty()))
+        .poll(() => page.evaluate(() => window.chipWorkspaceClose?.dirty()))
         .toBe(false)
 })
 

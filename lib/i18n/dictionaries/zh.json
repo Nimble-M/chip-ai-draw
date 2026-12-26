@@ -224,13 +224,18 @@
     },
     "sessionHistory": {
         "empty": "还没有图纸",
-        "deleteTitle": "删除这张图纸？",
-        "deleteDescription": "图纸和它的对话会被永久删除。",
+        "deleteTitle": "删除这条对话？",
+        "deleteDescription": "将删除对话和草稿，共用图纸保留在最近图纸中。",
         "justNow": "刚刚",
         "searchPlaceholder": "搜索图纸…",
         "noResults": "未找到对话",
         "rename": "重命名",
-        "busyHint": "回答完成后才能切换"
+        "busyHint": "正在切换对话…",
+        "draftWarning": "本地草稿未能保存或读取，离开前请复制输入内容。",
+        "drafts": "未发送的草稿",
+        "restoreDraft": "恢复草稿",
+        "clearInput": "请先清空当前输入",
+        "discardDraft": "删除这份草稿？"
     },
     "templates": {
         "emptyTitle": "还没有常用提示词",

@@ -9,6 +9,7 @@ import {
     describeSelection,
     parseSelectionAnswer,
 } from "@/packages/mcp-server/src/selection.ts"
+import { fixtureValue } from "../fixture-value"
 
 describe("chip identity in AI selection context", () => {
     const data = {
@@ -56,7 +57,7 @@ describe("chip identity in AI selection context", () => {
             cells: [{ id: "opaque-site", label: "", edge: false, chip: data }],
         })
         expect(answer?.cells[0].chip).toEqual(data)
-        expect(describeSelection(answer!, null)).toContain(
+        expect(describeSelection(fixtureValue(answer), null)).toContain(
             '"arrayId":"opaque-pasted-array"',
         )
     })

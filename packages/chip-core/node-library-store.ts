@@ -25,6 +25,7 @@ import {
     parseLibrary,
 } from "./library-format.ts"
 import { localLibraryDirectory } from "./node-library-path.ts"
+import { requiredValue } from "./required.ts"
 
 export async function writeNewFile(path: string, content: string) {
     await mkdir(dirname(path), { recursive: true })
@@ -118,9 +119,10 @@ export function createLocalLibraryStore(dir = localLibraryDirectory()) {
             if (result.collections === collections) return 0
             let content: string
             if (edit.action === "install" || edit.action === "merge") {
-                const collection = result.collections.find(
-                    (c) => c.id === edit.collection.id,
-                )!
+                const collection = requiredValue(
+                    result.collections.find((c) => c.id === edit.collection.id),
+                    "matching item",
+                )
                 const added = collection.modules.slice(
                     collection.modules.length - result.added,
                 )

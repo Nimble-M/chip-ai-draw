@@ -968,7 +968,11 @@ export function ChipPanel({
                                             ).map((key) => {
                                                 const m = /^r(\d+)c(\d+)$/.exec(
                                                     key,
-                                                )!
+                                                )
+                                                if (!m)
+                                                    throw Error(
+                                                        "Invalid row or column key",
+                                                    )
                                                 return {
                                                     row: +m[1],
                                                     column: +m[2],

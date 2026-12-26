@@ -1,6 +1,8 @@
 // Modified for Chip AI Draw (2026). See MODIFICATIONS.md.
+
 import { z } from "zod"
 import { circuitTools } from "./circuit-schema.ts"
+import { requiredValue } from "./required.ts"
 
 export const MAX_SITES = 10_000
 const finite = z.number().finite()
@@ -111,7 +113,10 @@ export const arraySpecSchema = arrayFields.superRefine((spec, ctx) => {
             issue("Keepout outside array")
     }
     for (const key of spec.omitted) {
-        const match = /^r(\d+)c(\d+)$/.exec(key)!
+        const match = requiredValue(
+            /^r(\d+)c(\d+)$/.exec(key),
+            "array site key",
+        )
         if (+match[1] > spec.rows || +match[2] > spec.columns)
             issue(`Omitted site outside array: ${key}`)
     }

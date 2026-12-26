@@ -16,6 +16,7 @@
  */
 
 import { describe, expect, it } from "vitest"
+import { fixtureValue } from "../../../tests/fixture-value"
 import { applyDiagramOperations } from "../src/diagram-operations.ts"
 import {
     addPageToDoc,
@@ -104,11 +105,11 @@ describe("pages.ts — normalizeToMxfile (backward compatibility, AC1)", () => {
         expect(out).not.toBeNull()
         expect(out).toMatch(/^<mxfile/)
         // No <?xml inside the body of the wrapped document.
-        expect(out!.indexOf("<?xml")).toBe(-1)
+        expect(fixtureValue(out).indexOf("<?xml")).toBe(-1)
         // And it must still parse cleanly.
-        const doc = parseMxfile(out!)
+        const doc = parseMxfile(fixtureValue(out))
         expect(doc).not.toBeNull()
-        expect(listPagesFromDoc(doc!)).toHaveLength(1)
+        expect(listPagesFromDoc(fixtureValue(doc))).toHaveLength(1)
     })
 })
 
@@ -117,21 +118,21 @@ describe("pages.ts — addPageToDoc input validation", () => {
         // Regression for the Copilot-flagged bug: an mxfile passed as
         // starting page xml would end up nested inside <diagram>, corrupting
         // the document. Must throw with a clear message.
-        const doc = parseMxfile(TWO_PAGE_MXFILE)!
+        const doc = fixtureValue(parseMxfile(TWO_PAGE_MXFILE))
         expect(() =>
             addPageToDoc(doc, { name: "Bad", xml: TWO_PAGE_MXFILE }),
         ).toThrowError(/bare <mxGraphModel>/i)
     })
 
     it("rejects opts.xml that is neither mxGraphModel nor mxfile", () => {
-        const doc = parseMxfile(TWO_PAGE_MXFILE)!
+        const doc = fixtureValue(parseMxfile(TWO_PAGE_MXFILE))
         expect(() =>
             addPageToDoc(doc, { name: "Junk", xml: "<root><x/></root>" }),
         ).toThrowError(/bare <mxGraphModel>/i)
     })
 
     it("strips a <?xml ?> declaration prefix on opts.xml", () => {
-        const doc = parseMxfile(TWO_PAGE_MXFILE)!
+        const doc = fixtureValue(parseMxfile(TWO_PAGE_MXFILE))
         const withDecl = `<?xml version="1.0"?>${BARE_MODEL_ONE_CELL}`
         const info = addPageToDoc(doc, { name: "Sequence", xml: withDecl })
         expect(info.cellCount).toBeGreaterThanOrEqual(3)
@@ -140,7 +141,7 @@ describe("pages.ts — addPageToDoc input validation", () => {
 
 describe("pages.ts — listPagesFromDoc / findPageElement", () => {
     it("lists both pages in a two-page mxfile", () => {
-        const doc = parseMxfile(TWO_PAGE_MXFILE)!
+        const doc = fixtureValue(parseMxfile(TWO_PAGE_MXFILE))
         const pages = listPagesFromDoc(doc)
         expect(pages).toHaveLength(2)
         expect(pages[0]).toMatchObject({
@@ -159,14 +160,14 @@ describe("pages.ts — listPagesFromDoc / findPageElement", () => {
     })
 
     it("findPageElement defaults to the first page when selector is empty", () => {
-        const doc = parseMxfile(TWO_PAGE_MXFILE)!
+        const doc = fixtureValue(parseMxfile(TWO_PAGE_MXFILE))
         const found = findPageElement(doc)
         expect(found?.index).toBe(0)
         expect(found?.element.getAttribute("id")).toBe("page-transformer")
     })
 
     it("findPageElement matches by id, name, and index — id wins when several are set", () => {
-        const doc = parseMxfile(TWO_PAGE_MXFILE)!
+        const doc = fixtureValue(parseMxfile(TWO_PAGE_MXFILE))
         expect(findPageElement(doc, { page_id: "page-cnn" })?.index).toBe(1)
         expect(findPageElement(doc, { page_name: "CNN" })?.index).toBe(1)
         expect(findPageElement(doc, { page_index: 1 })?.index).toBe(1)
@@ -180,7 +181,7 @@ describe("pages.ts — listPagesFromDoc / findPageElement", () => {
     })
 
     it("findPageElement returns null for an unknown selector", () => {
-        const doc = parseMxfile(TWO_PAGE_MXFILE)!
+        const doc = fixtureValue(parseMxfile(TWO_PAGE_MXFILE))
         expect(findPageElement(doc, { page_id: "ghost" })).toBeNull()
         expect(findPageElement(doc, { page_name: "ghost" })).toBeNull()
         expect(findPageElement(doc, { page_index: 99 })).toBeNull()
@@ -197,7 +198,7 @@ describe("pages.ts — listPagesFromDoc / findPageElement", () => {
 
 describe("pages.ts — addPageToDoc", () => {
     it("appends a third page and returns its info", () => {
-        const doc = parseMxfile(TWO_PAGE_MXFILE)!
+        const doc = fixtureValue(parseMxfile(TWO_PAGE_MXFILE))
         const info = addPageToDoc(doc, { name: "Sequence" })
         expect(info.name).toBe("Sequence")
         expect(info.index).toBe(2)
@@ -208,20 +209,20 @@ describe("pages.ts — addPageToDoc", () => {
     })
 
     it("rejects a duplicate explicit id", () => {
-        const doc = parseMxfile(TWO_PAGE_MXFILE)!
+        const doc = fixtureValue(parseMxfile(TWO_PAGE_MXFILE))
         expect(() =>
             addPageToDoc(doc, { id: "page-transformer", name: "X" }),
         ).toThrowError(/already exists/)
     })
 
     it("uses a sensible default name when none is supplied", () => {
-        const doc = parseMxfile(TWO_PAGE_MXFILE)!
+        const doc = fixtureValue(parseMxfile(TWO_PAGE_MXFILE))
         const info = addPageToDoc(doc, {})
         expect(info.name).toBe("Page-3")
     })
 
     it("accepts an inline starting mxGraphModel", () => {
-        const doc = parseMxfile(TWO_PAGE_MXFILE)!
+        const doc = fixtureValue(parseMxfile(TWO_PAGE_MXFILE))
         const inner = `<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="2" vertex="1" parent="1" value="A"><mxGeometry x="10" y="10" width="20" height="20" as="geometry"/></mxCell></root></mxGraphModel>`
         const info = addPageToDoc(doc, { name: "Custom", xml: inner })
         expect(info.cellCount).toBeGreaterThanOrEqual(3)
@@ -230,7 +231,7 @@ describe("pages.ts — addPageToDoc", () => {
 
 describe("pages.ts — renamePageInDoc / deletePageFromDoc", () => {
     it("renames an existing page by name", () => {
-        const doc = parseMxfile(TWO_PAGE_MXFILE)!
+        const doc = fixtureValue(parseMxfile(TWO_PAGE_MXFILE))
         const ok = renamePageInDoc(doc, { page_name: "CNN" }, "CNN-v2")
         expect(ok).toBe(true)
         const pages = listPagesFromDoc(doc)
@@ -238,12 +239,12 @@ describe("pages.ts — renamePageInDoc / deletePageFromDoc", () => {
     })
 
     it("rename returns false when target page is missing", () => {
-        const doc = parseMxfile(TWO_PAGE_MXFILE)!
+        const doc = fixtureValue(parseMxfile(TWO_PAGE_MXFILE))
         expect(renamePageInDoc(doc, { page_id: "ghost" }, "Z")).toBe(false)
     })
 
     it("deletes a page and removes the <diagram> element from the doc", () => {
-        const doc = parseMxfile(TWO_PAGE_MXFILE)!
+        const doc = fixtureValue(parseMxfile(TWO_PAGE_MXFILE))
         const outcome = deletePageFromDoc(doc, { page_id: "page-cnn" })
         expect(outcome.ok).toBe(true)
         expect(outcome.deletedId).toBe("page-cnn")
@@ -252,8 +253,8 @@ describe("pages.ts — renamePageInDoc / deletePageFromDoc", () => {
 
     it("refuses to delete the only remaining page", () => {
         // Build a single-page doc to test the guard.
-        const single = normalizeToMxfile(BARE_MODEL_ONE_CELL)!
-        const doc = parseMxfile(single)!
+        const single = fixtureValue(normalizeToMxfile(BARE_MODEL_ONE_CELL))
+        const doc = fixtureValue(parseMxfile(single))
         const outcome = deletePageFromDoc(doc, { page_index: 0 })
         expect(outcome.ok).toBe(false)
         expect(outcome.reason).toMatch(/only remaining page/)
@@ -337,7 +338,7 @@ describe("diagram-operations.ts — page-targeted edits (AC3)", () => {
             { page_id: "page-cnn" },
         )
         expect(errors).toHaveLength(0)
-        const doc = parseMxfile(result)!
+        const doc = fixtureValue(parseMxfile(result))
         const pages = listPagesFromDoc(doc)
         // Transformer untouched (still 3 cells), CNN gained one cell.
         expect(pages[0].cellCount).toBe(3)
@@ -354,7 +355,7 @@ describe("diagram-operations.ts — page-targeted edits (AC3)", () => {
             },
         ])
         expect(errors).toHaveLength(0)
-        const doc = parseMxfile(result)!
+        const doc = fixtureValue(parseMxfile(result))
         const pages = listPagesFromDoc(doc)
         expect(pages[0].cellCount).toBe(4) // Transformer (first page) grew
         expect(pages[1].cellCount).toBe(3) // CNN untouched
@@ -388,7 +389,7 @@ describe("diagram-operations.ts — page-targeted edits (AC3)", () => {
             { page_id: "page-cnn" },
         )
         expect(errors).toHaveLength(0)
-        const doc = parseMxfile(result)!
+        const doc = fixtureValue(parseMxfile(result))
         const pages = listPagesFromDoc(doc)
         // CNN lost its only non-sentinel cell, Transformer keeps its three.
         expect(pages[1].cellCount).toBe(2)
@@ -451,7 +452,7 @@ describe("export_diagram — single-page projection (regression for selectPage b
         const projected = projectSinglePage(TWO_PAGE_MXFILE, {
             page_id: "page-cnn",
         })
-        const pages = listPagesFromDoc(parseMxfile(projected)!)
+        const pages = listPagesFromDoc(fixtureValue(parseMxfile(projected)))
         expect(pages).toHaveLength(1)
         expect(pages[0].id).toBe("page-cnn")
         expect(pages[0].name).toBe("CNN")
@@ -464,7 +465,7 @@ describe("export_diagram — single-page projection (regression for selectPage b
         const projected = projectSinglePage(TWO_PAGE_MXFILE, {
             page_name: "Transformer",
         })
-        const pages = listPagesFromDoc(parseMxfile(projected)!)
+        const pages = listPagesFromDoc(fixtureValue(parseMxfile(projected)))
         expect(pages).toHaveLength(1)
         expect(pages[0].name).toBe("Transformer")
         expect(projected).not.toContain('id="page-cnn"')
@@ -474,7 +475,7 @@ describe("export_diagram — single-page projection (regression for selectPage b
         const projected = projectSinglePage(TWO_PAGE_MXFILE, {
             page_index: 1,
         })
-        const pages = listPagesFromDoc(parseMxfile(projected)!)
+        const pages = listPagesFromDoc(fixtureValue(parseMxfile(projected)))
         expect(pages).toHaveLength(1)
         expect(pages[0].index).toBe(0) // re-indexed: it's the only page in the projection
         expect(pages[0].id).toBe("page-cnn")
@@ -502,7 +503,7 @@ describe("export_diagram — single-page projection (regression for selectPage b
         // Validator accepts it.
         expect(validateAndFixXml(projected).valid).toBe(true)
         // And it has a real <root> with the cells from the source page.
-        const doc = parseMxfile(projected)!
+        const doc = fixtureValue(parseMxfile(projected))
         const root = doc.querySelector("root")
         expect(root).not.toBeNull()
         const conv1 = doc.querySelector('mxCell[value="Conv1"]')
@@ -523,7 +524,7 @@ describe("end-to-end — Transformer + CNN scenario (AC6)", () => {
         expect(validate1.valid).toBe(true)
 
         // Step 2 — equivalent of add_page("CNN") with a starting model.
-        const doc = parseMxfile(xml)!
+        const doc = fixtureValue(parseMxfile(xml))
         addPageToDoc(doc, {
             id: "page-cnn",
             name: "CNN",
@@ -532,7 +533,7 @@ describe("end-to-end — Transformer + CNN scenario (AC6)", () => {
         xml = serializeMxfile(doc)
 
         // Now: two pages, both valid, with the right names.
-        const pages = listPagesFromDoc(parseMxfile(xml)!)
+        const pages = listPagesFromDoc(fixtureValue(parseMxfile(xml)))
         expect(pages.map((p) => p.name)).toEqual(["Transformer", "CNN"])
         expect(validateAndFixXml(xml).valid).toBe(true)
     })

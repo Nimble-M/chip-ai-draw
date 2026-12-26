@@ -11,6 +11,7 @@ import {
     loadSettings,
     saveSettings,
 } from "@/lib/admin/settings"
+import { fixtureValue } from "../fixture-value"
 
 let tmpDir: string
 
@@ -34,7 +35,7 @@ describe("loadSettings", () => {
 
     it("reads values from the settings file", () => {
         fs.writeFileSync(
-            process.env.SETTINGS_FILE!,
+            fixtureValue(process.env.SETTINGS_FILE),
             JSON.stringify({ version: 1, values: { TEST_ADMIN_VAR: "abc" } }),
         )
         expect(loadSettings()).toEqual({ TEST_ADMIN_VAR: "abc" })
@@ -42,7 +43,7 @@ describe("loadSettings", () => {
 
     it("drops non-string values from a corrupted file", () => {
         fs.writeFileSync(
-            process.env.SETTINGS_FILE!,
+            fixtureValue(process.env.SETTINGS_FILE),
             JSON.stringify({
                 version: 1,
                 values: {
@@ -59,7 +60,7 @@ describe("loadSettings", () => {
 
     it("returns empty object when values is null", () => {
         fs.writeFileSync(
-            process.env.SETTINGS_FILE!,
+            fixtureValue(process.env.SETTINGS_FILE),
             JSON.stringify({ version: 1, values: null }),
         )
         expect(loadSettings()).toEqual({})
@@ -67,7 +68,7 @@ describe("loadSettings", () => {
 
     it("returns empty object when values is an array (no numeric keys)", () => {
         fs.writeFileSync(
-            process.env.SETTINGS_FILE!,
+            fixtureValue(process.env.SETTINGS_FILE),
             JSON.stringify({ version: 1, values: ["a", "b"] }),
         )
         // Without the Array.isArray guard this would yield { "0": "a", ... }
@@ -104,7 +105,7 @@ describe("applyToEnv / saveSettings", () => {
         // instrumentation.ts and API routes load separate copies in a build
         vi.stubEnv("TEST_ADMIN_VAR", "from-env")
         fs.writeFileSync(
-            process.env.SETTINGS_FILE!,
+            fixtureValue(process.env.SETTINGS_FILE),
             JSON.stringify({ version: 1, values: { TEST_ADMIN_VAR: "abc" } }),
         )
         applyToEnv()
@@ -164,7 +165,7 @@ describe("isSettingsWritable", () => {
 describe("settings file on disk", () => {
     it("writes valid JSON with restrictive permissions", () => {
         saveSettings({ TEST_ADMIN_VAR: "secret" })
-        const filePath = process.env.SETTINGS_FILE!
+        const filePath = fixtureValue(process.env.SETTINGS_FILE)
         const parsed = JSON.parse(fs.readFileSync(filePath, "utf8"))
         expect(parsed).toEqual({
             version: 1,

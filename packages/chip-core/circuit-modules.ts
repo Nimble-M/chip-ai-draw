@@ -19,6 +19,7 @@ import type {
     ModuleType,
 } from "./circuit-schema.ts"
 import { defaultModuleBits, fixedModuleBits } from "./circuit-schema.ts"
+import { requiredEntry, requiredValue } from "./required.ts"
 import { cell, cellId, makeCell, setLabel } from "./xml.ts"
 
 type Template = {
@@ -362,7 +363,7 @@ export function insertModule(
     const port = (path: string) => {
         const [key, pin] = path.split(".")
         return pin
-            ? { device: members.get(key)!, pin }
+            ? { device: requiredEntry(members, key, "members entry"), pin }
             : { device: id, pin: key }
     }
     for (const [source, target] of t.wires)
@@ -444,7 +445,10 @@ export function configureModule(
                     config: inherited ? { bits } : undefined,
                     showPinNames: changeNames ? op.showPinNames : undefined,
                     pins: linkedPins.map((p) => ({
-                        key: p.getAttribute("chipPin")!,
+                        key: requiredValue(
+                            p.getAttribute("chipPin"),
+                            "chipPin",
+                        ),
                         bits,
                     })),
                 })

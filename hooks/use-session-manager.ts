@@ -9,7 +9,6 @@ import {
     createEmptySession,
     type DiagramListItem,
     deleteSession as deleteSessionFromDB,
-    enforceSessionLimit,
     extractTitle,
     getAllSessionMetadata,
     getDiagramList,
@@ -86,12 +85,6 @@ export interface UseSessionManagerReturn {
      * of leaving it do themselves
      */
     setBeforeUrlSwitch: (handler: (() => Promise<void>) | null) => void
-    /**
-     * Runs fn while the chat with this id is about to be put on screen: a
-     * save meanwhile that creates a session (over the chat limit) does not
-     * delete it as the oldest one
-     */
-    whileOpening: <T>(id: string, fn: () => Promise<T>) => Promise<T>
 }
 
 // Reading the session list loads every stored session in full, and window
@@ -149,23 +142,6 @@ export function useSessionManager(
     const savedSeqRef = useRef(0)
 
     const beforeUrlSwitchRef = useRef<(() => Promise<void>) | null>(null)
-    // The chat about to be put on screen, while the one on screen is saved
-    const openingSessionRef = useRef<{ id: string } | null>(null)
-    const whileOpening = useCallback(
-        async <T>(id: string, fn: () => Promise<T>): Promise<T> => {
-            // Its own: another one opened meanwhile sets another
-            const opening = { id }
-            openingSessionRef.current = opening
-            try {
-                return await fn()
-            } finally {
-                if (openingSessionRef.current === opening) {
-                    openingSessionRef.current = null
-                }
-            }
-        },
-        [],
-    )
     const setBeforeUrlSwitch = useCallback(
         (handler: (() => Promise<void>) | null) => {
             beforeUrlSwitchRef.current = handler
@@ -283,13 +259,11 @@ export function useSessionManager(
                 if (session && currentSessionRef.current?.id !== session.id) {
                     // The chat on screen is saved first. Meanwhile the URL
                     // may change again, or another chat come on screen.
-                    await whileOpening(session.id, async () => {
-                        try {
-                            await beforeUrlSwitchRef.current?.()
-                        } catch (error) {
-                            console.warn("Failed to save the chat left:", error)
-                        }
-                    })
+                    try {
+                        await beforeUrlSwitchRef.current?.()
+                    } catch (error) {
+                        console.warn("Failed to save the chat left:", error)
+                    }
                     if (currentSequence !== urlChangeSequenceRef.current) {
                         return
                     }
@@ -454,11 +428,6 @@ export function useSessionManager(
                     toast.dismiss?.("session-save-failed")
                 }
                 savedSeqRef.current = seq
-                if (!currentSession && !data.diagramId) {
-                    await enforceSessionLimit(
-                        () => openingSessionRef.current?.id,
-                    )
-                }
                 if (stillOnScreen()) {
                     currentSessionRef.current = next
                     setCurrentSession(next)
@@ -559,6 +528,5 @@ export function useSessionManager(
         getSaveTicket,
         renameSession,
         setBeforeUrlSwitch,
-        whileOpening,
     }
 }

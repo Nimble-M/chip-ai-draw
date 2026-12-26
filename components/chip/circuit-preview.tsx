@@ -50,8 +50,10 @@ export function CircuitPreview({
                     /* Incomplete form values leave the previous preview visible. */
                 }
                 if (image && !definition) {
-                    if (cache.size >= 120)
-                        cache.delete(cache.keys().next().value!)
+                    if (cache.size >= 120) {
+                        const oldest = cache.keys().next()
+                        if (!oldest.done) cache.delete(oldest.value)
+                    }
                     cache.set(key, image)
                 }
             }

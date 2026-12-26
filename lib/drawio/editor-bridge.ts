@@ -703,10 +703,10 @@ export function beginPaletteDrag(
         !!e.target &&
         container.contains(e.target as Node)
     const over = (e: DragEvent) => {
-        if (accept(e)) {
+        if (e.dataTransfer && accept(e)) {
             e.preventDefault()
             e.stopImmediatePropagation()
-            e.dataTransfer!.dropEffect = "copy"
+            e.dataTransfer.dropEffect = "copy"
         }
     }
     const drop = (e: DragEvent) => {

@@ -1,6 +1,8 @@
 /** Port of flow_chart/chip_arch_editor/layout.py: deterministic layered ordering,
  * virtual vertices for long edges, barycenter sweeps and rejection of regressions. */
+
 import type { Rect } from "./geometry.ts"
+import { requiredEntry } from "./required.ts"
 
 export type Pair = [string, string]
 export interface LayoutNode extends Rect {
@@ -33,8 +35,8 @@ function expanded(layers: string[][], pairs: Pair[]) {
     ].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
     sorted.forEach(([first, second], i) => {
         if (!ranks.has(first) || !ranks.has(second)) return
-        let a = ranks.get(first)!,
-            b = ranks.get(second)!
+        let a = requiredEntry(ranks, first, "ranks entry"),
+            b = requiredEntry(ranks, second, "ranks entry")
         if (a === b) return
         if (a > b) {
             ;[a, b] = [b, a]
@@ -46,8 +48,10 @@ function expanded(layers: string[][], pairs: Pair[]) {
                 fraction = (rank - a) / (b - a)
             hints.set(
                 dummy,
-                positions.get(first)! * (1 - fraction) +
-                    positions.get(second)! * fraction,
+                requiredEntry(positions, first, "positions entry") *
+                    (1 - fraction) +
+                    requiredEntry(positions, second, "positions entry") *
+                        fraction,
             )
             work[rank].push(dummy)
             segments.push([previous, dummy])
@@ -57,7 +61,10 @@ function expanded(layers: string[][], pairs: Pair[]) {
     })
     for (const layer of work)
         layer.sort(
-            (a, b) => hints.get(a)! - hints.get(b)! || a.localeCompare(b),
+            (a, b) =>
+                requiredEntry(hints, a, "hints entry") -
+                    requiredEntry(hints, b, "hints entry") ||
+                a.localeCompare(b),
         )
     return { layers: work, segments }
 }
@@ -68,7 +75,10 @@ function adjacentCrossings(layers: string[][], segments: Pair[]) {
             right = new Map(layers[i + 1].map((id, n) => [id, n]))
         const boundary = segments
             .filter(([a, b]) => left.has(a) && right.has(b))
-            .map(([a, b]) => [left.get(a)!, right.get(b)!])
+            .map(([a, b]) => [
+                requiredEntry(left, a, "left entry"),
+                requiredEntry(right, b, "right entry"),
+            ])
             .sort((a, b) => a[0] - b[0] || a[1] - b[1])
         const tree = new Array(right.size + 1).fill(0)
         const add = (pos: number) => {
@@ -107,7 +117,14 @@ function stability(layers: string[][], positions: Map<string, number>) {
     return layers.reduce(
         (sum, layer) =>
             sum +
-            layer.reduce((s, id, i) => s + Math.abs(i - positions.get(id)!), 0),
+            layer.reduce(
+                (s, id, i) =>
+                    s +
+                    Math.abs(
+                        i - requiredEntry(positions, id, "positions entry"),
+                    ),
+                0,
+            ),
         0,
     )
 }
@@ -122,14 +139,16 @@ function barycenter(
         layer.map((id, i) => {
             const n = [...(neighbors.get(id) ?? [])]
                 .filter((key) => positions.has(key))
-                .map((key) => positions.get(key)!)
+                .map((key) => requiredEntry(positions, key, "positions entry"))
             return [id, n.length ? n.reduce((a, b) => a + b, 0) / n.length : i]
         }),
     )
     return [...layer].sort(
         (a, b) =>
-            centers.get(a)! - centers.get(b)! ||
-            order.get(a)! - order.get(b)! ||
+            requiredEntry(centers, a, "centers entry") -
+                requiredEntry(centers, b, "centers entry") ||
+            requiredEntry(order, a, "order entry") -
+                requiredEntry(order, b, "order entry") ||
             a.localeCompare(b),
     )
 }
@@ -145,15 +164,25 @@ export function stableLayeredLayout(
     const ranks = new Map(ordered.map((id) => [id, 0]))
     const neighbors = new Map(ordered.map((id) => [id, new Set<string>()]))
     for (const [a, b] of pairs) {
-        neighbors.get(a)!.add(b)
-        neighbors.get(b)!.add(a)
+        requiredEntry(neighbors, a, "neighbors entry").add(b)
+        requiredEntry(neighbors, b, "neighbors entry").add(a)
     }
     for (const id of ordered)
-        for (const next of neighbors.get(id)!)
-            if (order.get(next)! > order.get(id)!)
-                ranks.set(next, Math.max(ranks.get(next)!, ranks.get(id)! + 1))
+        for (const next of requiredEntry(neighbors, id, "neighbors entry"))
+            if (
+                requiredEntry(order, next, "order entry") >
+                requiredEntry(order, id, "order entry")
+            )
+                ranks.set(
+                    next,
+                    Math.max(
+                        requiredEntry(ranks, next, "ranks entry"),
+                        requiredEntry(ranks, id, "ranks entry") + 1,
+                    ),
+                )
     const layers: string[][] = []
-    for (const id of ordered) (layers[ranks.get(id)!] ??= []).push(id)
+    for (const id of ordered)
+        (layers[requiredEntry(ranks, id, "ranks entry")] ??= []).push(id)
     const before = countCrossings(layers, pairs)
     if (layers.length < 2)
         return { layers, crossingsBefore: before, crossingsAfter: before }
@@ -163,8 +192,8 @@ export function stableLayeredLayout(
     for (const [a, b] of graph.segments) {
         if (!down.has(a)) down.set(a, new Set())
         if (!up.has(b)) up.set(b, new Set())
-        down.get(a)!.add(b)
-        up.get(b)!.add(a)
+        requiredEntry(down, a, "down entry").add(b)
+        requiredEntry(up, b, "up entry").add(a)
     }
     const original = new Map(
         layers.flatMap((layer) => layer.map((id, pos) => [id, pos] as const)),
@@ -227,7 +256,7 @@ export function arrangeNodes(
     const secondary = (n: LayoutNode) =>
         horizontal ? n.y + n.height / 2 : n.x + n.width / 2
     const ordered = signalOrder
-        ? signalOrder.map((id) => map.get(id)!)
+        ? signalOrder.map((id) => requiredEntry(map, id, "map entry"))
         : [...nodes].sort(
               (a, b) =>
                   primary(a) - primary(b) ||
@@ -259,7 +288,7 @@ export function arrangeNodes(
               crossingsAfter: 0,
           }
     const layers = result.layers.map((l) =>
-        l.map((id) => ({ ...map.get(id)! })),
+        l.map((id) => ({ ...requiredEntry(map, id, "map entry") })),
     )
     const spans = layers.map(
         (l) =>

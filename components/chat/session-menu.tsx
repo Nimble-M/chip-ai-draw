@@ -50,6 +50,24 @@ export function SessionMenu({
     const params = useParams<{ lang: string }>()
     const engine = useChatEngine()
     const [open, setOpen] = useState(false)
+    const [drafts, setDrafts] = useState<
+        Awaited<ReturnType<typeof engine.looseDrafts>>
+    >([])
+    useEffect(() => {
+        if (!open) return
+        let active = true
+        engine
+            .looseDrafts()
+            .then((rows) => {
+                if (active) setDrafts(rows)
+            })
+            .catch(() => {
+                if (active) setDrafts([])
+            })
+        return () => {
+            active = false
+        }
+    }, [open, engine.looseDrafts])
     const title = useSessionTitle()
     const [query, setQuery] = useState("")
     const [renaming, setRenaming] = useState(false)
@@ -165,6 +183,72 @@ export function SessionMenu({
                         data-testid="session-list"
                         className="min-h-0 flex-1 overflow-y-auto p-1.5 scrollbar-thin"
                     >
+                        {drafts.length > 0 && !query && (
+                            <section
+                                aria-label={t.drafts}
+                                className="border-b pb-2 mb-1"
+                            >
+                                <h3 className="px-2 pt-1 text-xs font-semibold">
+                                    {t.drafts}
+                                </h3>
+                                {engine.input && (
+                                    <p className="px-2 text-xs text-muted-foreground">
+                                        {t.clearInput}
+                                    </p>
+                                )}
+                                {drafts.map((draft) => (
+                                    <div
+                                        key={draft.id}
+                                        className="flex items-center"
+                                    >
+                                        <button
+                                            type="button"
+                                            data-testid="recover-draft"
+                                            className="flex-1 truncate text-left text-xs p-2 hover:bg-accent disabled:opacity-50"
+                                            disabled={
+                                                !!engine.input ||
+                                                engine.isLeaving
+                                            }
+                                            title={t.restoreDraft}
+                                            onClick={async () => {
+                                                if (
+                                                    await engine.recoverDraft(
+                                                        draft.id,
+                                                    )
+                                                )
+                                                    setOpen(false)
+                                            }}
+                                        >
+                                            {draft.preview}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            aria-label={t.discardDraft}
+                                            className="p-2"
+                                            onClick={async () => {
+                                                if (
+                                                    !window.confirm(
+                                                        t.discardDraft,
+                                                    )
+                                                )
+                                                    return
+                                                await engine.forgetDraft(
+                                                    draft.id,
+                                                )
+                                                setDrafts((list) =>
+                                                    list.filter(
+                                                        (d) =>
+                                                            d.id !== draft.id,
+                                                    ),
+                                                )
+                                            }}
+                                        >
+                                            <Trash2 className="size-3.5" />
+                                        </button>
+                                    </div>
+                                ))}
+                            </section>
+                        )}
                         {engine.sessions.length === 0 ? (
                             <p className="px-3 py-6 text-center text-xs text-muted-foreground">
                                 {t.empty}

@@ -71,7 +71,7 @@ function getConfigPath(): string {
  */
 function configFromCommaSeparatedAiModel(): ServerModelsConfig | null {
     const aiModel = process.env.AI_MODEL
-    if (!aiModel || !aiModel.includes(",")) return null
+    if (!aiModel?.includes(",")) return null
 
     const aiProvider = process.env.AI_PROVIDER
     if (!aiProvider) {

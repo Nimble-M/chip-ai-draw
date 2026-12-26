@@ -1,4 +1,5 @@
 // Modified for Chip AI Draw (2026). See MODIFICATIONS.md.
+
 import {
     arrayCaption,
     generateArray,
@@ -6,6 +7,7 @@ import {
     round,
     unitScale,
 } from "./geometry.ts"
+import { requiredEntry, requiredValue } from "./required.ts"
 import {
     type ArrayPatch,
     type ArraySpec,
@@ -21,7 +23,6 @@ import {
     cellId,
     descendants,
     drawingLayer,
-    elements,
     geometry,
     isLocked,
     label,
@@ -85,7 +86,10 @@ export function mergeArraySpec(
             ...a,
             ...(a.x === undefined
                 ? {}
-                : { x: round(a.x * factor), y: round(a.y! * factor) }),
+                : {
+                      x: round(a.x * factor),
+                      y: round(requiredValue(a.y, "a.y") * factor),
+                  }),
         }))
     }
     if (patch.assignments?.length) {
@@ -111,7 +115,10 @@ export function mergeArraySpec(
         )
         if (patch.omitted === undefined)
             next.omitted = next.omitted.filter((key) => {
-                const m = /^r(\d+)c(\d+)$/.exec(key)!
+                const m = requiredValue(
+                    /^r(\d+)c(\d+)$/.exec(key),
+                    "array site key",
+                )
                 return inside(+m[1], +m[2])
             })
         if (patch.keepouts === undefined)
@@ -159,7 +166,7 @@ function preserveStyle(
         now = styleMap(current)
     for (const key of new Set([...before.keys(), ...now.keys()])) {
         if (before.get(key) === now.get(key)) continue
-        if (now.has(key)) target.set(key, now.get(key)!)
+        if (now.has(key)) target.set(key, requiredEntry(now, key, "now entry"))
         else target.delete(key)
     }
     return (
@@ -207,7 +214,7 @@ export function updateArray(
     preserveManualEdits = true,
 ) {
     const group = byId(root).get(id)
-    if (!group || group.getAttribute("chipKind") !== "array")
+    if (group?.getAttribute("chipKind") !== "array")
         throw new Error(`Array not found on this page: ${id}`)
     if (isLocked(group, byId(root)))
         throw new Error("Array is locked; unlock it before changing parameters")
@@ -262,7 +269,10 @@ function renderArray(
     const members = new Map(
         children
             .filter((e) => e.hasAttribute("chipKey"))
-            .map((e) => [e.getAttribute("chipKey")!, e]),
+            .map((e) => [
+                requiredValue(e.getAttribute("chipKey"), "chipKey"),
+                e,
+            ]),
     )
     const active = new Set(generated.sites.map((s) => s.key))
     const remove = new Set(
@@ -271,7 +281,9 @@ function renderArray(
                 (e) =>
                     e.hasAttribute("chipDecoration") ||
                     (e.hasAttribute("chipKey") &&
-                        !active.has(e.getAttribute("chipKey")!)),
+                        !active.has(
+                            requiredValue(e.getAttribute("chipKey"), "chipKey"),
+                        )),
             )
             .map(cellId),
     )

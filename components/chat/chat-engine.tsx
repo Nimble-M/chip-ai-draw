@@ -99,11 +99,9 @@ import { useSettingsStore } from "@/stores/settings-store"
 import { useUiStore } from "@/stores/ui-store"
 import { useVersionsStore } from "@/stores/versions-store"
 import { APPENDED_FILE_SECTIONS_PATTERN } from "./message-text"
+import { useComposerDraft } from "./use-composer-draft"
 import { useDiagramStreaming } from "./use-diagram-streaming"
 import { useVersions } from "./use-versions"
-
-// sessionStorage key for the unsent input (survives remounts and reloads)
-const SESSION_STORAGE_INPUT_KEY = "next-ai-draw-io-input"
 
 const TOOL_ERROR_STATE = "output-error" as const
 // 3 to support VLM validation retries (matches MAX_VALIDATION_RETRIES)
@@ -252,6 +250,9 @@ export interface ChatEngine {
 
     input: string
     setInput: (value: string) => void
+    looseDrafts: ReturnType<typeof useComposerDraft>["looseDrafts"]
+    recoverDraft: (id: string) => Promise<boolean>
+    forgetDraft: (id: string) => Promise<void>
     files: File[]
     pdfData: Map<File, FileData>
     setFiles: (files: File[]) => void
@@ -397,52 +398,15 @@ export function ChatEngineProvider({
         setCompactThrough(id)
     }
 
-    const draftBySession = useRef(new Map<string, string>())
-    const [input, setInputState] = useState("")
-
-    // Restore the unsent input from sessionStorage. A prompt in the address
-    // (?prompt=, from the docs' gallery) wins, is kept like typed text, and
-    // leaves the address so a reload does not bring it back.
-    useEffect(() => {
-        const params = new URLSearchParams(window.location.search)
-        const prompt = params.get("prompt")
-        if (prompt) {
-            try {
-                sessionStorage.setItem(SESSION_STORAGE_INPUT_KEY, prompt)
-            } catch {}
-            params.delete("prompt")
-            const query = params.toString()
-            window.history.replaceState(
-                window.history.state,
-                "",
-                `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`,
-            )
-        }
-        let savedInput = prompt
-        try {
-            savedInput ??= sessionStorage.getItem(SESSION_STORAGE_INPUT_KEY)
-        } catch {}
-        if (savedInput) {
-            inputRef.current = savedInput
-            setInputState(savedInput)
-        }
-    }, [])
-
-    // Latest composer contents, for code that runs after an await
-    const inputRef = useRef("")
-    const setInput = useCallback((value: string) => {
-        inputRef.current = value
-        setInputState(value)
-        try {
-            if (value) sessionStorage.setItem(SESSION_STORAGE_INPUT_KEY, value)
-            else sessionStorage.removeItem(SESSION_STORAGE_INPUT_KEY)
-        } catch {
-            // A full or disabled storage area must not prevent editing or sending.
-            try {
-                sessionStorage.removeItem(SESSION_STORAGE_INPUT_KEY)
-            } catch {}
-        }
-    }, [])
+    const {
+        input,
+        setInput,
+        inputRef,
+        activateDraft,
+        looseDrafts,
+        recoverDraft,
+        forgetDraft,
+    } = useComposerDraft(dict.sessionHistory.draftWarning)
 
     const quotaManager = useQuotaManager({
         onConfigModel: () => openSettings("models"),
@@ -1036,7 +1000,6 @@ export function ChatEngineProvider({
     // show that chat's own up to 150 ms later than the rest of its state
     const messagesBeforeShownRef = useRef<ChatUIMessage[] | null>(null)
 
-    const lastDraftSessionRef = useRef<string | null>(null)
     const syncUIWithSession = useCallback(
         (
             data:
@@ -1062,17 +1025,10 @@ export function ChatEngineProvider({
                 ? chartXMLRef.current
                 : null
             if (!keepComposer) {
-                const leaving = lastDraftSessionRef.current
-                if (leaving) {
-                    if (inputRef.current)
-                        draftBySession.current.set(leaving, inputRef.current)
-                    else draftBySession.current.delete(leaving)
-                }
-                clearComposer()
-                if (data?.id)
-                    setInput(draftBySession.current.get(data.id) ?? "")
+                setFiles([])
+                setUrlData(new Map())
             }
-            lastDraftSessionRef.current = data?.id ?? null
+            activateDraft(data?.id, keepComposer)
             setLangfuseSessionId(data?.id ?? newLangfuseSessionId())
             setValidationStates({})
             aiCanvasStatesRef.current.clear()
@@ -1157,6 +1113,7 @@ export function ChatEngineProvider({
             clearDiagram,
             stopAnswerOfChatLeft,
             sessionManager.setDocumentBase,
+            activateDraft,
         ],
     )
 
@@ -1223,6 +1180,7 @@ export function ChatEngineProvider({
                 justLoadedSessionRef.current = true
                 syncUIWithSession(currentSession, false, true)
             } else {
+                activateDraft()
                 // A page of another language comes up empty: the versions
                 // of the chat left unsaved are not this one's
                 useVersionsStore.getState().clear()
@@ -1253,7 +1211,7 @@ export function ChatEngineProvider({
             !!newSession && savedMessagesRef.current.has(newSession.messages)
         lastSyncedSessionIdRef.current = newSessionId
         if (isOwnNewSession) {
-            lastDraftSessionRef.current = newSession.id
+            activateDraft(newSession.id, true)
             // Renamed while that first save ran: it has the old title
             const title = pendingTitleRef.current
             setPendingTitle(null)
@@ -2186,26 +2144,24 @@ export function ChatEngineProvider({
         }
         // Going on without saving (storage full) is a leave of its own
         const proceed = () => whileLeaving(open)
-        // A save meanwhile over the chat limit keeps the chat opened (also
-        // an auto-save waiting for its thumbnail)
-        await whileLeaving(() =>
-            sessionManager.whileOpening(id, async () => {
-                if (await saveBeforeLeaving(proceed)) await open()
-            }),
-        )
+        await whileLeaving(async () => {
+            if (await saveBeforeLeaving(proceed)) await open()
+        })
     }
 
     const deleteSession = async (id: string) => {
         if (!sessionManager.isAvailable) return
         const isCurrent = id === sessionManager.getCurrentSessionId()
         if (isCurrent && !canStartTurn()) return
-        const remove = () =>
-            sessionManager.deleteSession(id, () => {
+        const remove = async () => {
+            await sessionManager.deleteSession(id, () => {
                 lastSyncedSessionIdRef.current = null
                 syncUIWithSession(null, true)
                 useUiStore.getState().setHeroDismissed(true)
                 replaceSessionInUrl(null)
             })
+            await forgetDraft("chat/" + id)
+        }
         if (isCurrent) {
             await whileLeaving(async () => {
                 if (await saveBeforeLeaving(() => void whileLeaving(remove)))
@@ -2421,6 +2377,9 @@ export function ChatEngineProvider({
         stop: handleStop,
         input,
         setInput,
+        looseDrafts,
+        recoverDraft,
+        forgetDraft,
         files,
         pdfData,
         setFiles: handleFileChange,

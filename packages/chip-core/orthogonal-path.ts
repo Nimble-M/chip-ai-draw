@@ -1,4 +1,5 @@
 import type { Rect } from "./geometry.ts"
+import { requiredValue } from "./required.ts"
 export type Point = [number, number]
 const round = (n: number) => Math.round(n * 1000) / 1000
 const length = (a: Point, b: Point) =>
@@ -162,7 +163,7 @@ export function between(
     push(start, 0, 0)
     while (queue.length) {
         const head = queue[0],
-            tail = queue.pop()!
+            tail = requiredValue(queue.pop(), "queue.pop()")
         if (queue.length) {
             let i = 0
             while (i * 2 + 1 < queue.length) {

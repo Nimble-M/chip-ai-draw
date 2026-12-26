@@ -19,6 +19,7 @@ import {
 import { pinStyleForSide } from "./circuit-pin-style.ts"
 import type { CircuitOperation, PinEdit } from "./circuit-schema.ts"
 import { writePoints } from "./circuit-wire-paths.ts"
+import { requiredValue } from "./required.ts"
 import {
     absoluteGeometry,
     cell,
@@ -130,7 +131,10 @@ export function writePin(
     })
     const size = def.role === "clock" ? 9 : 6
     setGeometry(pin, { x, y, width: size, height: size })
-    const geo = cell(pin).querySelector("mxGeometry")!
+    const geo = requiredValue(
+        cell(pin).querySelector("mxGeometry"),
+        "diagram element",
+    )
     geo.setAttribute("relative", "1")
     let offset = geo.querySelector('mxPoint[as="offset"]')
     if (!offset) {
@@ -190,7 +194,7 @@ export function editDevice(g: CircuitGraph, op: DeviceEdit, parent?: string) {
             Object.assign(rect, size)
     }
     for (const k of ["x", "y", "width", "height"] as const)
-        if (op[k] !== undefined) rect[k] = op[k]!
+        if (op[k] !== undefined) rect[k] = op[k]
     const e =
         old ??
         g.add(
@@ -217,7 +221,7 @@ export function editDevice(g: CircuitGraph, op: DeviceEdit, parent?: string) {
         throw new Error("器件有重复端口 key，请检查原生图元 · " + cellId(e))
     const kept = new Set(pins.map((p) => p.key))
     const dropped = children.filter(
-        (p) => !kept.has(p.getAttribute("chipPin")!),
+        (p) => !kept.has(requiredValue(p.getAttribute("chipPin"), "chipPin")),
     )
     if (old && isJunction(old) && config.type !== "JUNCTION") dropped.push(old)
     for (const p of dropped) {
@@ -297,7 +301,10 @@ export function editDevice(g: CircuitGraph, op: DeviceEdit, parent?: string) {
                 ),
             )
             cell(text).setAttribute("connectable", "0")
-            const geo = cell(text).querySelector("mxGeometry")!
+            const geo = requiredValue(
+                cell(text).querySelector("mxGeometry"),
+                "diagram element",
+            )
             geo.setAttribute("relative", "1")
             const offset = g.root.ownerDocument.createElement("mxPoint")
             offset.setAttribute("as", "offset")
@@ -377,8 +384,12 @@ export function editWire(
     }
     const source = op.source !== undefined ? endpoint(g, op.source) : undefined,
         target = op.target !== undefined ? endpoint(g, op.target) : undefined
-    const sourceId = source ? cellId(source) : cell(e!).getAttribute("source"),
-        targetId = target ? cellId(target) : cell(e!).getAttribute("target")
+    const sourceId = source
+            ? cellId(source)
+            : cell(requiredValue(e, "e")).getAttribute("source"),
+        targetId = target
+            ? cellId(target)
+            : cell(requiredValue(e, "e")).getAttribute("target")
     if (sourceId && sourceId === targetId)
         throw new Error("请选择两个不同的端口")
     const id = e ? cellId(e) : freshId("wire")
@@ -387,14 +398,18 @@ export function editWire(
         makeCell(
             g.root.ownerDocument,
             id,
-            wireParent(g, source!, target!),
+            wireParent(
+                g,
+                requiredValue(source, "source"),
+                requiredValue(target, "target"),
+            ),
             { x: 0, y: 0, width: 0, height: 0 },
             "",
             "edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;endArrow=none;startArrow=none;jumpStyle=arc;html=0;labelBackgroundColor=#FFFFFF;fontSize=11;",
             { chipKind: "wire" },
         )
     const mx = cell(obj),
-        geo = mx.querySelector("mxGeometry")!
+        geo = requiredValue(mx.querySelector("mxGeometry"), "diagram element")
     if (!e) {
         mx.removeAttribute("vertex")
         mx.setAttribute("edge", "1")

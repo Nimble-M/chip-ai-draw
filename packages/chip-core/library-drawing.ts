@@ -1,4 +1,5 @@
 import { type CircuitGraph, freshId, kind } from "./circuit-graph.ts"
+import { requiredEntry } from "./required.ts"
 import { cell, cellId, geometry, parentId, serialize } from "./xml.ts"
 
 const rootId = "selection"
@@ -31,13 +32,14 @@ export function hasDrawingShapes(g: CircuitGraph, selection: string[]) {
 }
 function remap(el: Element, ids: Map<string, string>, parent: string) {
     const mx = cell(el)
-    el.setAttribute("id", ids.get(cellId(el))!)
+    el.setAttribute("id", requiredEntry(ids, cellId(el), "ids entry"))
     if (el !== mx) mx.removeAttribute("id")
     mx.setAttribute("parent", parent)
     for (const key of terminals) {
         const v = mx.getAttribute(key)
         if (v) {
-            if (ids.has(v)) mx.setAttribute(key, ids.get(v)!)
+            if (ids.has(v))
+                mx.setAttribute(key, requiredEntry(ids, v, "ids entry"))
             else mx.removeAttribute(key)
         }
     }
@@ -102,7 +104,7 @@ function boundedGraph(xml: string) {
             if (!parents.has(id) || path.has(id))
                 throw new Error("图形模块包含无效的分组关系")
             path.add(id)
-            id = parents.get(id)!
+            id = requiredEntry(parents, id, "parents entry")
         }
         for (const p of path) visited.add(p)
         for (const key of terminals) {

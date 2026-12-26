@@ -224,13 +224,18 @@
     },
     "sessionHistory": {
         "empty": "還沒有圖紙",
-        "deleteTitle": "刪除這張圖紙？",
-        "deleteDescription": "圖紙和它的對話會被永久刪除。",
+        "deleteTitle": "刪除這段對話？",
+        "deleteDescription": "將刪除對話及草稿，共用圖紙會保留在最近圖紙中。",
         "justNow": "剛剛",
         "searchPlaceholder": "搜尋圖紙…",
         "noResults": "未找到對話",
         "rename": "重新命名",
-        "busyHint": "回答完成後才能切換"
+        "busyHint": "正在切換對話…",
+        "draftWarning": "無法存取本機草稿，離開前請複製輸入內容。",
+        "drafts": "未傳送的草稿",
+        "restoreDraft": "還原草稿",
+        "clearInput": "請先清空輸入",
+        "discardDraft": "刪除此草稿？"
     },
     "templates": {
         "emptyTitle": "還沒有常用提示詞",

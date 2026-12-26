@@ -224,13 +224,18 @@
     },
     "sessionHistory": {
         "empty": "No diagrams yet",
-        "deleteTitle": "Delete this diagram?",
-        "deleteDescription": "The diagram and its conversation are deleted for good.",
+        "deleteTitle": "Delete this chat?",
+        "deleteDescription": "The chat and its draft will be removed. The shared drawing stays in recent diagrams.",
         "justNow": "Just now",
         "searchPlaceholder": "Search diagrams…",
         "noResults": "No chats found",
         "rename": "Rename",
-        "busyHint": "Available when the answer is finished"
+        "busyHint": "Switching conversations…",
+        "draftWarning": "Local draft recovery is unavailable. Copy your text before leaving.",
+        "drafts": "Unsent drafts",
+        "restoreDraft": "Restore draft",
+        "clearInput": "Clear the input first",
+        "discardDraft": "Discard this draft?"
     },
     "templates": {
         "emptyTitle": "No saved prompts yet",

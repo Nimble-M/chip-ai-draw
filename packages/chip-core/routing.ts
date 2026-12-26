@@ -7,6 +7,7 @@ import {
     simplify,
     type Track,
 } from "./orthogonal-path.ts"
+import { requiredValue } from "./required.ts"
 
 export { type Point, segmentHits } from "./orthogonal-path.ts"
 
@@ -176,7 +177,7 @@ export function routeEdge(
                 }
         }
     }
-    const points = fallback!
+    const points = requiredValue(fallback, "fallback")
     return {
         ...ports,
         points,

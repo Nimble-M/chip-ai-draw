@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises"
 import { expect, type Page, test } from "@playwright/test"
+import { fixtureValue } from "../fixture-value"
 import { openApp, openDrawioFile, sendMessage } from "./lib/fixtures"
 import { createTextOnlyResponse, sse } from "./lib/helpers"
 
@@ -40,7 +41,7 @@ async function saveDrawing(page: Page) {
     const downloaded = page.waitForEvent("download")
     await page.getByRole("button", { name: /Save \.drawio/ }).click()
     const file = await downloaded
-    return readFile((await file.path())!, "utf8")
+    return readFile(fixtureValue(await file.path()), "utf8")
 }
 
 test("file menu, scoped chip tool and isolated chats share the latest drawing", async ({
@@ -88,7 +89,9 @@ test("file menu, scoped chip tool and isolated chats share the latest drawing", 
     await expect
         .poll(() => new URL(page.url()).searchParams.get("session"))
         .not.toBeNull()
-    const firstChat = new URL(page.url()).searchParams.get("session")!
+    const firstChat = fixtureValue(
+        new URL(page.url()).searchParams.get("session"),
+    )
     expect(requests[0].pageName).toBe("HBM")
     const full = await saveDrawing(page)
     expect(full).toContain('id="a"')

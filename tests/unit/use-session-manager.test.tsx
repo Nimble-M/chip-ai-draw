@@ -20,7 +20,6 @@ vi.mock("@/lib/session-storage", async (importActual) => {
         extractTitle: actual.extractTitle,
         isIndexedDBAvailable: () => true,
         readSessionCount: async () => stored.size,
-        enforceSessionLimit: async () => {},
         getSession: async (id: string) => {
             await readGate
             return stored.get(id) ?? null

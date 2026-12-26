@@ -18,6 +18,7 @@ import {
     verifyPlacedModules,
 } from "@/packages/chip-core/workbench-tools.ts"
 import { openPage, serialize } from "@/packages/chip-core/xml.ts"
+import { fixtureValue } from "../fixture-value"
 
 const example = readFileSync("examples/chip/read-stage.chiplib.json", "utf8")
 function memory() {
@@ -409,7 +410,7 @@ describe("portable programmable circuit library", () => {
             null,
             store,
         )
-        const nested = (await store.list()).at(-1)!
+        const nested = fixtureValue((await store.list()).at(-1))
         expect(nested.groups).toHaveLength(1)
         const after = edit(
             [{ op: "insert_library", module_id: nested.id, bits: 16 }],
@@ -664,8 +665,8 @@ describe("portable programmable circuit library", () => {
         ).toHaveLength(35)
         const p = openPage(r.xml).page,
             rev = pageRevision(p),
-            node = p.querySelector("[chipConfig]")!,
-            v = node.getAttribute("label")!
+            node = fixtureValue(p.querySelector("[chipConfig]")),
+            v = fixtureValue(node.getAttribute("label"))
         node.removeAttribute("label")
         node.setAttribute("label", v)
         expect(pageRevision(p)).toBe(rev)

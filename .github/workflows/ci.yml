@@ -37,7 +37,7 @@ jobs:
           test "$(git config --local --get core.hooksPath || true)" = "$before"
           git init --quiet --bare "$RUNNER_TEMP/contributor.git"
           git push --quiet "$RUNNER_TEMP/contributor.git" HEAD:refs/heads/contribution
-      - run: npm run check
+      - run: npm run check -- --error-on-warnings
       - run: npm run check:types
       - run: npm run test:ci
       - run: npm --prefix packages/mcp-server test

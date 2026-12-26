@@ -43,7 +43,8 @@ export function legacyCollection(filename: string): CollectionInfo {
             .trim()
             .slice(0, 100) || "导入的库"
     let hash = 2166136261
-    for (const ch of name) hash = Math.imul(hash ^ ch.codePointAt(0)!, 16777619)
+    for (const ch of name)
+        hash = Math.imul(hash ^ (ch.codePointAt(0) ?? 0), 16777619)
     return { id: "import/" + (hash >>> 0).toString(36), name }
 }
 

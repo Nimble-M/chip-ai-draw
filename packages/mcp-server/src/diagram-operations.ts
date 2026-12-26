@@ -406,8 +406,8 @@ export function applyDiagramOperations(
                 changedIds.has(cellAttr(el, "source") || "") ||
                 changedIds.has(cellAttr(el, "target") || ""),
         )
-        .map((el) => el.getAttribute("id")!)
-        .filter(Boolean)
+        .map((el) => el.getAttribute("id"))
+        .filter((id): id is string => Boolean(id))
     if (!errors.length && reroute.length) routeArchitecture(root, reroute)
     // Serialize back to string
     const serializer = new XMLSerializer()

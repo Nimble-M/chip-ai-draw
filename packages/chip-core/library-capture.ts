@@ -14,6 +14,7 @@ import {
     type LibraryPort,
     libraryModuleSchema,
 } from "./library-format.ts"
+import { requiredEntry } from "./required.ts"
 import {
     absoluteGeometry,
     cell,
@@ -179,7 +180,7 @@ export function captureLibraryModule(
             parent = keys.get(parentId(e)),
             box = parent ? geometry(e) : absoluteGeometry(e, g.map)
         const common = {
-            key: keys.get(id)!,
+            key: requiredEntry(keys, id, "keys entry"),
             parent: parent === "self" ? undefined : parent,
             label: label(e),
             x: box.x - (parent ? 0 : ox),
@@ -259,9 +260,10 @@ export function captureLibraryModule(
         outside = new Map<string, string>()
     const network = (id: string): string => {
         let root = id
-        while (outside.has(root)) root = outside.get(root)!
+        while (outside.has(root))
+            root = requiredEntry(outside, root, "outside entry")
         while (outside.has(id)) {
-            const next = outside.get(id)!
+            const next = requiredEntry(outside, id, "outside entry")
             outside.set(id, root)
             id = next
         }

@@ -224,13 +224,18 @@
     },
     "sessionHistory": {
         "empty": "まだ図はありません",
-        "deleteTitle": "この図を削除しますか？",
-        "deleteDescription": "図とその会話は完全に削除されます。",
+        "deleteTitle": "このチャットを削除しますか？",
+        "deleteDescription": "会話と下書きを削除します。共有の図は最近の図に残ります。",
         "justNow": "たった今",
         "searchPlaceholder": "図を検索…",
         "noResults": "チャットが見つかりません",
         "rename": "名前を変更",
-        "busyHint": "回答が終わると選べます"
+        "busyHint": "切り替え中…",
+        "draftWarning": "下書きを保存または復元できません。移動する前にテキストをコピーしてください。",
+        "drafts": "未送信の下書き",
+        "restoreDraft": "下書きを復元",
+        "clearInput": "入力欄を空にしてください",
+        "discardDraft": "この下書きを削除しますか？"
     },
     "validation": {
         "title": "ダイアグラムを検証",

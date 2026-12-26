@@ -3,7 +3,6 @@ import type { Page } from "@playwright/test"
 import { SINGLE_BOX_XML } from "./fixtures/diagrams"
 import {
     expect,
-    getChatInput,
     getSendButton,
     openApp,
     openSettingsTab,

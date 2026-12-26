@@ -8,6 +8,7 @@ import { routeEdge, segmentHits } from "@/packages/chip-core/routing.ts"
 import { openPage, serialize } from "@/packages/chip-core/xml.ts"
 import { editDiagram } from "@/packages/mcp-server/src/edit-diagram.ts"
 import { prepareNewDiagram } from "@/packages/mcp-server/src/new-diagram.ts"
+import { fixtureValue } from "../fixture-value"
 
 describe("ported chip layout and joint bus ports", () => {
     it("reduces crossings deterministically and handles feedback safely", () => {
@@ -120,9 +121,11 @@ describe("ported chip layout and joint bus ports", () => {
             [...modules, bus],
             modules.map((m) => [m.id, "bus"]),
         )
-        expect(result.nodes.find((n) => n.id === "bus")!.width).toBe(28)
         expect(
-            result.nodes.find((n) => n.id === "bus")!.height,
+            fixtureValue(result.nodes.find((n) => n.id === "bus")).width,
+        ).toBe(28)
+        expect(
+            fixtureValue(result.nodes.find((n) => n.id === "bus")).height,
         ).toBeGreaterThanOrEqual(4 * 64 + 3 * 28)
         const locked = { ...modules[0], locked: true }
         expect(
@@ -167,9 +170,9 @@ describe("agent flowchart routing", () => {
             ["down", 1, 1],
             ["up", 1, 1],
         ]) {
-            const style = root
-                .querySelector(`[id="${id}"]`)!
-                .getAttribute("style")
+            const style = fixtureValue(
+                root.querySelector(`[id="${id}"]`),
+            ).getAttribute("style")
             expect(style).toContain(`exitX=${exit};`)
             expect(style).toContain(`entryX=${entry};`)
         }
@@ -187,24 +190,30 @@ describe("agent flowchart routing", () => {
         if (!edit.ok) throw new Error(edit.errors.join(","))
         expect(routing(edit.xml).violations).toEqual([])
         expect(
-            openPage(edit.xml)
-                .root.querySelector('[id="out"]')!
-                .getAttribute("style"),
+            fixtureValue(
+                openPage(edit.xml).root.querySelector('[id="out"]'),
+            ).getAttribute("style"),
         ).toContain("exitX=0;")
     })
     it("measures persisted bends, shared segments, terminal sides and label positions", () => {
         if (!flow.ok) throw new Error(flow.error)
         const { doc, root } = openPage(flow.xml)
-        const out = root.querySelector('[id="out"]')!,
+        const out = fixtureValue(root.querySelector('[id="out"]')),
             copy = out.cloneNode(true) as Element
         copy.setAttribute("id", "copied")
         root.appendChild(copy)
-        const down = root.querySelector('[id="down"]')!
+        const down = fixtureValue(root.querySelector('[id="down"]'))
         down.setAttribute(
             "style",
-            down.getAttribute("style")!.replace("exitX=1", "exitX=0"),
+            fixtureValue(down.getAttribute("style")).replace(
+                "exitX=1",
+                "exitX=0",
+            ),
         )
-        down.querySelector('mxPoint[as="offset"]')!.setAttribute("y", "20")
+        fixtureValue(down.querySelector('mxPoint[as="offset"]')).setAttribute(
+            "y",
+            "20",
+        )
         const findings = routing(serialize(doc)).violations
         expect(findings).toContainEqual(
             expect.objectContaining({
@@ -217,7 +226,7 @@ describe("agent flowchart routing", () => {
             findings.find((v: { edgeId: string }) => v.edgeId === "copied")
                 .sharedPixels,
         ).toBeGreaterThan(0)
-        out.querySelector('Array[as="points"]')!.remove()
+        fixtureValue(out.querySelector('Array[as="points"]')).remove()
         expect(
             routing(serialize(doc)).violations.find(
                 (v: { edgeId: string }) => v.edgeId === "out",

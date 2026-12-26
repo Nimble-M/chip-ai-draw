@@ -1,6 +1,8 @@
 // Modified for Chip AI Draw (2026). See MODIFICATIONS.md.
+
 import { readFile, writeFile } from "node:fs/promises"
 import { expect, type Page, test } from "@playwright/test"
+import { fixtureValue } from "../fixture-value"
 import {
     getIframe,
     getIframeContent,
@@ -92,12 +94,14 @@ test("native array editing, parameter changes, one-step undo, and saving/reopeni
     await page.keyboard.press("Shift+ArrowRight")
     await expect
         .poll(async () => (await snapshot(page))?.first?.x)
-        .not.toBe(before!.first!.x)
+        .not.toBe(fixtureValue(fixtureValue(before).first).x)
     const moved = await snapshot(page)
     await page.getByLabel("Horizontal pitch", { exact: true }).fill("75")
     await page.getByTestId("chip-apply").click()
     await expect.poll(async () => (await snapshot(page))?.spec?.pitchX).toBe(75)
-    expect((await snapshot(page))?.first?.x).toBe(moved!.first!.x)
+    expect((await snapshot(page))?.first?.x).toBe(
+        fixtureValue(fixtureValue(moved).first).x,
+    )
     await getIframeContent(page).getByText("TSV_1_1", { exact: true }).click()
     await page.keyboard.press("ControlOrMeta+z")
     await expect.poll(async () => (await snapshot(page))?.spec?.pitchX).toBe(60)
@@ -119,7 +123,7 @@ test("native array editing, parameter changes, one-step undo, and saving/reopeni
     await dialog.getByRole("button", { name: "Export", exact: true }).click()
     const path = await (await downloaded).path()
     expect(path).toBeTruthy()
-    const xml = await readFile(path!, "utf8")
+    const xml = await readFile(fixtureValue(path), "utf8")
     expect(xml).toContain("<mxfile")
     await openDrawioFile(page, "hbm-sites.drawio", xml)
     // The old and reopened documents share the same array ID and pitch.
@@ -196,7 +200,7 @@ test("AI creation → native move → AI inspection and patch, preserving all pa
     )
     await expect.poll(async () => (await snapshot(page))?.spec?.pitchX).toBe(78)
     const after = await snapshot(page)
-    expect(after?.first?.x).toBe(moved!.first!.x)
+    expect(after?.first?.x).toBe(fixtureValue(fixtureValue(moved).first).x)
     expect(after?.count).toBe(11)
     expect(after?.pageCount).toBe(2)
     await expect.poll(() => calls.length).toBe(5)

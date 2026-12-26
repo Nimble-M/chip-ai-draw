@@ -215,7 +215,7 @@ export default function AdminPage() {
                     value === savedTextOf(state)
                 const isNoop =
                     value === "" &&
-                    (!state || state.source !== "file") &&
+                    state?.source !== "file" &&
                     !isSecretValue(state?.value)
                 if (value === undefined || isRevert || isNoop) {
                     const next = { ...prev }

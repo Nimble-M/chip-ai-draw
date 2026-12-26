@@ -157,7 +157,7 @@ export function CircuitLibraryPanel({
             })
             if (res) {
                 setLibraryName("")
-                if (action !== "remove") chooseCollection(id!)
+                if (action !== "remove" && id) chooseCollection(id)
                 setNotice(
                     action === "create"
                         ? "已创建库"
@@ -188,7 +188,7 @@ export function CircuitLibraryPanel({
                 identifier.trim() ||
                 "local/" +
                     Array.from(name.trim())
-                        .map((ch) => ch.codePointAt(0)!.toString(36))
+                        .map((ch) => (ch.codePointAt(0) ?? 0).toString(36))
                         .join("-")
                         .slice(0, 80)
             const result = await run({

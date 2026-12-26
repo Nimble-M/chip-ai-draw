@@ -23,9 +23,9 @@ jobs:
         run: |
           set -eu
           id=$(docker run -d -p 127.0.0.1:31807:3000 chip-ai-draw:verify)
-          trap 'docker rm -f "$id" >/dev/null' EXIT
+          trap 'if [ "$?" -ne 0 ]; then docker logs --tail 30 "$id"; fi; docker rm -f "$id" >/dev/null' EXIT
           docker exec "$id" sh -ec 'test "$(id -u)" -ne 0 && test -w /app/data && test ! -e /app/.git && test ! -e /app/.env'
-          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:31807/en > "$RUNNER_TEMP/editor.html"
+          curl --fail --silent --show-error --retry 25 --retry-all-errors --retry-delay 2 --max-time 8 http://127.0.0.1:31807/en > "$RUNNER_TEMP/editor.html"
           grep -qi 'Chip AI Draw' "$RUNNER_TEMP/editor.html"
           curl -fsS http://127.0.0.1:31807/drawio/index.html -o "$RUNNER_TEMP/drawio.html"
           test -s "$RUNNER_TEMP/drawio.html"

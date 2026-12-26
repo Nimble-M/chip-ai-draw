@@ -12,7 +12,6 @@ const DB_NAME = "next-ai-drawio"
 const DB_VERSION = 3
 const DIAGRAMS = "diagrams"
 const STORE_NAME = "sessions"
-const MAX_SESSIONS = 50
 
 // Types
 export interface ChatSession {
@@ -409,40 +408,6 @@ export async function readSessionCount(): Promise<number | null> {
     } catch (error) {
         console.error("Failed to get session count:", error)
         return null
-    }
-}
-
-// keepId: a chat being opened, which stays
-export async function deleteOldestSession(keepId?: string): Promise<void> {
-    if (!isIndexedDBAvailable()) return
-    try {
-        const db = await getDB()
-        const tx = db.transaction(STORE_NAME, "readwrite")
-        const index = tx.store.index("by-updated")
-        let cursor = await index.openCursor()
-        while (cursor && cursor.value.id === keepId) {
-            cursor = await cursor.continue()
-        }
-        if (cursor) {
-            await cursor.delete()
-        }
-        await tx.done
-    } catch (error) {
-        console.error("Failed to delete oldest session:", error)
-    }
-}
-
-// Enforce max sessions limit. keep: the chat being opened, asked for right
-// before each deletion (it can be clicked while the count is read)
-export async function enforceSessionLimit(
-    keep?: () => string | undefined,
-): Promise<void> {
-    const count = await getSessionCount()
-    if (count > MAX_SESSIONS) {
-        const toDelete = count - MAX_SESSIONS
-        for (let i = 0; i < toDelete; i++) {
-            await deleteOldestSession(keep?.())
-        }
     }
 }
 
