@@ -26,4 +26,6 @@ npm run dist:linux
 node scripts/smoke-chip-desktop.mjs release/linux-unpacked/chip-ai-draw
 ```
 
+Playwright launches its default test session for the unpacked app. To verify an installed package with Chromium sandboxing enabled, run `CHIP_DRAW_VERIFY_SANDBOX=1 node scripts/smoke-chip-desktop.mjs /opt/chip-ai-draw/chip-ai-draw` from the checkout. The desktop workflow checks the installed sandbox helper, runs this test and verifies package removal.
+
 Outputs are written to `release/`. Desktop data defaults to `$XDG_CONFIG_HOME/Chip AI Draw` or `~/.config/Chip AI Draw`. Use `CHIP_DRAW_USER_DATA_DIR` for a separate test profile. The local module library normally lives at `~/.chip-ai-draw/mcp/circuit-libraries`.

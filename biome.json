@@ -24,6 +24,9 @@
         "enabled": true,
         "rules": {
             "preset": "recommended",
+            "performance": {
+                "noImgElement": "warn"
+            },
             "complexity": {
                 "noImportantStyles": "off"
             },

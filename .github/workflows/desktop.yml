@@ -28,3 +28,19 @@ jobs:
       - run: npm ci
       - run: npm run ${{ matrix.build }}
       - run: ${{ matrix.smoke }}
+      - name: Install, exercise and remove the Debian package
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          CHIP_DRAW_VERIFY_SANDBOX: '1'
+        run: |
+          set -euo pipefail
+          (cd release && sha256sum -c ChipAIDraw-Linux-*.sha256)
+          sudo apt-get install -y ./release/ChipAIDraw-Linux-*.deb
+          trap 'sudo apt-get remove -y chip-ai-draw' EXIT
+          test "$(stat -c '%u:%a' /opt/chip-ai-draw/chrome-sandbox)" = '0:4755'
+          xvfb-run -a node scripts/smoke-chip-desktop.mjs /opt/chip-ai-draw/chip-ai-draw
+          sudo apt-get remove -y chip-ai-draw
+          trap - EXIT
+          test ! -e /usr/bin/chip-ai-draw
+          test ! -e /opt/chip-ai-draw/chip-ai-draw

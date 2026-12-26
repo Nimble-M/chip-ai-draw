@@ -164,7 +164,7 @@ try {
     await page.getByTestId("chip-workbench-toggle").click()
     await page
         .getByTestId("chip-panel")
-        .getByRole("button", { name: "模块库", exact: true })
+        .getByRole("button", { name: "Library", exact: true })
         .click()
     const lib = page.getByTestId("circuit-library")
     await expect(lib.getByText("本机模块库", { exact: false })).toContainText(

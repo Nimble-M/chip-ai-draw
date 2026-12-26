@@ -19,7 +19,7 @@ Installation leaves your Git hooks and configuration unchanged. You can commit t
 ## Check a change
 
 ```sh
-npm run check
+npm run check -- --error-on-warnings
 npm run check:types
 npm run test:ci
 npm --prefix packages/mcp-server test
@@ -30,6 +30,8 @@ npm run build
 npx playwright install chromium
 npx playwright test tests/e2e/copilot.spec.ts tests/e2e/workbench-documents.spec.ts
 ```
+
+For the full Chromium suite, build both the application and MCP as above. Run `CI=true npx playwright test --workers=4 --retries=0` in a POSIX shell. The test server uses the production build on loopback. The desktop workflow also exercises an installed Debian package on an isolated Ubuntu runner.
 
 Keep chip operations in `packages/chip-core`. Cover changes with an editable example or regression test. Verify that saving and reopening preserves other pages. Keep the MCP and desktop definitions in sync. Preserve existing attribution in modified files.
 

@@ -19,8 +19,8 @@ const legacy = fs.mkdtempSync(path.join(share, "chip-storage-upgrade-"))
 
 async function probe(profile, expected, writeValue) {
     const env = {
-        LOCALAPPDATA: path.join(seed, "local-app-data"),
         ...process.env,
+        LOCALAPPDATA: path.join(seed, "local-app-data"),
         CHIP_DRAW_USER_DATA_DIR: profile,
         NEXT_TELEMETRY_DISABLED: "1",
     }

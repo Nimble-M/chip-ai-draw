@@ -45,7 +45,21 @@ const env = {
 delete env.ELECTRON_RUN_AS_NODE
 
 async function launch() {
-    application = await electron.launch({ executablePath, env, timeout: 90000 })
+    const checkSandbox = process.env.CHIP_DRAW_VERIFY_SANDBOX === "1"
+    application = await electron.launch({
+        executablePath,
+        env,
+        timeout: 90000,
+        chromiumSandbox: checkSandbox,
+    })
+    if (checkSandbox) {
+        assert.equal(
+            await application.evaluate(({ app }) =>
+                app.commandLine.hasSwitch("no-sandbox"),
+            ),
+            false,
+        )
+    }
     await application.evaluate(({ dialog }) => {
         const original = dialog.showMessageBox
         dialog.showMessageBox = async (...args) =>
@@ -268,7 +282,7 @@ try {
             .click()
     }, saved)
     await expect(page.getByTestId("diagram-title")).toContainText(
-        "desktop-hbm-tsv-",
+        path.basename(saved, ".drawio"),
     )
     await expect.poll(async () => (await state(page))?.spec?.pitchX).toBe(78)
     record("native file export and reopening retain chip parameters")
@@ -469,6 +483,7 @@ try {
         failures: 0,
         aiTransport: "simulated SSE; no external model request",
         userDataIsolated: true,
+        sandboxChecked: process.env.CHIP_DRAW_VERIFY_SANDBOX === "1",
     }
     fs.writeFileSync(
         path.join(output, "report.json"),

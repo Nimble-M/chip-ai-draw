@@ -283,8 +283,12 @@ test.describe("Workspace", () => {
     }) => {
         await openApp(page)
         const file = `<mxfile><diagram name="P" id="p"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="a" value="From File" style="rounded=1;" vertex="1" parent="1"><mxGeometry x="40" y="40" width="120" height="60" as="geometry"/></mxCell></root></mxGraphModel></diagram></mxfile>`
+        // Force the HTML file picker path, separate from the native API.
+        await page.evaluate(() =>
+            Reflect.deleteProperty(window, "showOpenFilePicker"),
+        )
         const [chooser] = await Promise.all([
-            page.waitForEvent("filechooser"),
+            page.waitForEvent("filechooser", { timeout: 12000 }),
             page
                 .getByRole("button", { name: "Open .drawio file" })
                 .first()
@@ -484,7 +488,7 @@ test.describe("Workspace", () => {
         await expect(page.getByText("Restored v1")).toBeVisible()
     })
 
-    test("other diagrams can't be opened while an answer streams", async ({
+    test("declining a conversation switch keeps the active answer streaming", async ({
         page,
     }) => {
         await page.route("**/api/chat", drawThenEdit())
@@ -508,8 +512,10 @@ test.describe("Workspace", () => {
         await sendMessage(page, "Create another flowchart")
         await page.locator('[data-testid="session-title"]').click()
         const other = page.getByRole("button", { name: /Create a flowchart/ })
-        await expect(other).toHaveAttribute("aria-disabled", "true")
-        await other.click({ force: true })
+        const confirmation = page.waitForEvent("dialog", { timeout: 3500 })
+        page.once("dialog", (dialog) => dialog.dismiss())
+        await other.click()
+        expect((await confirmation).type()).toBe("confirm")
         await waitForComplete(page)
         await expect(page.getByText("Second one.")).toBeVisible()
     })
@@ -1228,8 +1234,12 @@ test.describe("Workspace", () => {
         page,
     }) => {
         await openApp(page)
+        // Force the HTML file picker path, separate from the native API.
+        await page.evaluate(() =>
+            Reflect.deleteProperty(window, "showOpenFilePicker"),
+        )
         const [chooser] = await Promise.all([
-            page.waitForEvent("filechooser"),
+            page.waitForEvent("filechooser", { timeout: 12000 }),
             page
                 .getByRole("button", { name: "Open .drawio file" })
                 .first()
@@ -1944,7 +1954,7 @@ test.describe("Workspace", () => {
         await page.locator('[data-testid="session-title"]').click()
         await page
             .getByRole("button", { name: /Create a flowchart/ })
-            .getByRole("button", { name: "Delete this diagram?" })
+            .getByRole("button", { name: "Delete this chat?" })
             .click()
         await page.getByRole("button", { name: "Delete", exact: true }).click()
         await expect(page).not.toHaveURL(/session=/)
@@ -1966,8 +1976,12 @@ test.describe("Workspace", () => {
         page,
     }) => {
         await openApp(page)
+        // Force the HTML file picker path, separate from the native API.
+        await page.evaluate(() =>
+            Reflect.deleteProperty(window, "showOpenFilePicker"),
+        )
         const [chooser] = await Promise.all([
-            page.waitForEvent("filechooser"),
+            page.waitForEvent("filechooser", { timeout: 12000 }),
             page
                 .getByRole("button", { name: "Open .drawio file" })
                 .first()
