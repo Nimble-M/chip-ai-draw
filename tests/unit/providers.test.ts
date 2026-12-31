@@ -130,12 +130,12 @@ describe("the provider record", () => {
         }
     })
 
-    it("names every server variable in env.example", () => {
-        // env.example is written by hand; a new provider adds its two lines
+    it("documents provider variables while keeping manual-only setup out of env.example", () => {
         const example = readFileSync(
             path.join(process.cwd(), "env.example"),
             "utf8",
         )
+        expect(example).not.toMatch(/claude|anthropic_/i)
         for (const p of PROVIDER_NAMES) {
             const { apiKey, baseUrl } = envVarsOf(p)
             for (const name of [apiKey, baseUrl]) {
@@ -143,7 +143,7 @@ describe("the provider record", () => {
                 expect([p, name, example.includes(name)]).toEqual([
                     p,
                     name,
-                    true,
+                    p !== "anthropic",
                 ])
             }
         }
