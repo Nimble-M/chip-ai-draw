@@ -1,7 +1,7 @@
 // Modified for Chip AI Draw (2026): chip drawing and desktop support. See MODIFICATIONS.md.
 import { GoogleAnalytics } from "@next/third-parties/google"
 import type { Metadata, Viewport } from "next"
-import { Instrument_Sans, JetBrains_Mono } from "next/font/google"
+import localFont from "next/font/local"
 import { notFound } from "next/navigation"
 import Script from "next/script"
 import { LocaleProvider } from "@/components/canvas/locale-context"
@@ -16,19 +16,19 @@ import { THEME_INIT_SCRIPT } from "@/stores/settings-store"
 
 import "../globals.css"
 
-const instrumentSans = Instrument_Sans({
+const instrumentSans = localFont({
     variable: "--font-latin",
-    subsets: ["latin"],
-    weight: ["400", "500", "600", "700"],
+    src: "../../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2",
+    weight: "400 700",
     // Chinese and Japanese text falls through to system fonts, in the
     // order globals.css picks for the page's language
     fallback: [],
 })
 
-const jetbrainsMono = JetBrains_Mono({
+const jetbrainsMono = localFont({
     variable: "--font-mono",
-    subsets: ["latin"],
-    weight: ["400", "500"],
+    src: "../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
+    weight: "100 800",
 })
 
 export const viewport: Viewport = {
