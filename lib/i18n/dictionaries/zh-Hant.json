@@ -66,8 +66,8 @@
         "creativeDescription": "繪製有趣且富有創意的內容",
         "cachedNote": "選一個範例，再按傳送：保存好的答案會立即顯示，不呼叫 AI。",
         "mcpServer": "MCP 伺服器",
-        "mcpDescription": "在 Claude Desktop、VS Code 和 Cursor 中使用",
-        "mcpTagline": "讓 Claude Code、Cursor 或 VS Code 直接讀取本機檔案和程式碼來繪圖。畫布和這裡一樣：即時預覽、標示改動、一鍵復原。"
+        "mcpDescription": "在 Codex、VS Code 和 Cursor 中使用",
+        "mcpTagline": "讓 Codex、Cursor 或 VS Code 直接讀取本機檔案和程式碼來繪圖。畫布和這裡一樣：即時預覽、標示改動、一鍵復原。"
     },
     "settings": {
         "title": "設定",

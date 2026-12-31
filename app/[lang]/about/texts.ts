@@ -24,7 +24,6 @@ export type LandingTexts = {
     /** With its colon, which differs between Latin and CJK text */
     promptLabel: string
     /** Before the name of the model that drew an example */
-    modelLabel: string
     moreHeading: string
     more: { title: string; text: string }[]
     /** The link after the last item, to the self-hosting docs */
@@ -51,7 +50,7 @@ export const TEXTS: Record<Locale, LandingTexts> = {
         lede: "Describe a diagram and the AI draws it on a real draw.io canvas. Every change it makes is outlined and saved as a version you can restore.",
         primary: "Open the editor",
         phonePrimary: "Read the docs",
-        secondary: "Use it from Claude Code",
+        secondary: "Use it from MCP",
         waysHeading: "Three ways to use it",
         ways: {
             browser: {
@@ -66,7 +65,7 @@ export const TEXTS: Record<Locale, LandingTexts> = {
             },
             agent: {
                 title: "In your AI agent",
-                text: "Claude Code, Cursor, Codex and VS Code draw from your project's files on the same canvas.",
+                text: "Cursor, Codex and VS Code draw from your project's files on the same canvas.",
                 action: "Other clients and details",
             },
         },
@@ -74,7 +73,6 @@ export const TEXTS: Record<Locale, LandingTexts> = {
         examplesIntro: "Prompts and the diagrams the AI drew from them.",
         examplesMore: "See all examples in the gallery",
         promptLabel: "Prompt:",
-        modelLabel: "Model:",
         moreHeading: "Also in the editor",
         more: [
             {
@@ -124,7 +122,7 @@ export const TEXTS: Record<Locale, LandingTexts> = {
         lede: "描述您想要的图表，AI 会在真正的 draw.io 画布上画出来。它的每次修改都会被框出来，并保存为可以恢复的版本。",
         primary: "打开编辑器",
         phonePrimary: "查看文档",
-        secondary: "在 Claude Code 里使用",
+        secondary: "在 MCP 里使用",
         waysHeading: "三种使用方式",
         ways: {
             browser: {
@@ -139,7 +137,7 @@ export const TEXTS: Record<Locale, LandingTexts> = {
             },
             agent: {
                 title: "在 AI 代理里",
-                text: "Claude Code、Cursor、Codex 和 VS Code 可以根据项目里的文件，在同一块画布上画图。",
+                text: "Cursor、Codex 和 VS Code 可以根据项目里的文件，在同一块画布上画图。",
                 action: "其他客户端和详细说明",
             },
         },
@@ -147,7 +145,6 @@ export const TEXTS: Record<Locale, LandingTexts> = {
         examplesIntro: "提示词，以及 AI 根据它们画出的图表。",
         examplesMore: "在图库里查看全部示例",
         promptLabel: "提示词：",
-        modelLabel: "模型：",
         moreHeading: "编辑器里还有",
         more: [
             {
@@ -197,7 +194,7 @@ export const TEXTS: Record<Locale, LandingTexts> = {
         lede: "描きたい図を伝えると、AI が本物の draw.io キャンバスに描きます。AI の変更はすべて枠で示され、元に戻せるバージョンとして保存されます。",
         primary: "エディタを開く",
         phonePrimary: "ドキュメントを見る",
-        secondary: "Claude Code から使う",
+        secondary: "MCP から使う",
         waysHeading: "3 つの使い方",
         ways: {
             browser: {
@@ -212,7 +209,7 @@ export const TEXTS: Record<Locale, LandingTexts> = {
             },
             agent: {
                 title: "AI エージェントから",
-                text: "Claude Code、Cursor、Codex、VS Code が、プロジェクトのファイルをもとに同じキャンバスに描きます。",
+                text: "Cursor、Codex、VS Code が、プロジェクトのファイルをもとに同じキャンバスに描きます。",
                 action: "ほかのクライアントと詳細",
             },
         },
@@ -220,7 +217,6 @@ export const TEXTS: Record<Locale, LandingTexts> = {
         examplesIntro: "プロンプトと、そこから AI が描いた図です。",
         examplesMore: "ギャラリーですべての例を見る",
         promptLabel: "プロンプト：",
-        modelLabel: "モデル：",
         moreHeading: "エディタのその他の機能",
         more: [
             {
@@ -270,7 +266,7 @@ export const TEXTS: Record<Locale, LandingTexts> = {
         lede: "描述您想要的圖表，AI 會在真正的 draw.io 畫布上畫出來。它的每次修改都會被框出來，並儲存為可以還原的版本。",
         primary: "開啟編輯器",
         phonePrimary: "查看文件",
-        secondary: "在 Claude Code 裡使用",
+        secondary: "在 MCP 裡使用",
         waysHeading: "三種使用方式",
         ways: {
             browser: {
@@ -285,7 +281,7 @@ export const TEXTS: Record<Locale, LandingTexts> = {
             },
             agent: {
                 title: "在 AI 代理裡",
-                text: "Claude Code、Cursor、Codex 和 VS Code 可以根據專案裡的檔案，在同一塊畫布上畫圖。",
+                text: "Cursor、Codex 和 VS Code 可以根據專案裡的檔案，在同一塊畫布上畫圖。",
                 action: "其他用戶端和詳細說明",
             },
         },
@@ -293,7 +289,6 @@ export const TEXTS: Record<Locale, LandingTexts> = {
         examplesIntro: "提示詞，以及 AI 根據它們畫出的圖表。",
         examplesMore: "在圖庫裡查看全部範例",
         promptLabel: "提示詞：",
-        modelLabel: "模型：",
         moreHeading: "編輯器裡還有",
         more: [
             {

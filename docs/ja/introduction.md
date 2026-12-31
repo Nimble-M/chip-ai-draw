@@ -9,7 +9,7 @@ Chip AI Draw では、AI とチャットしながら draw.io の図を描いて�
 
 | 使う場所 | 内容 | 始め方 |
 |---|---|---|
-| AI エージェントから | MCP サーバーです。Claude Code、Cursor、Codex、VS Code が、プロジェクトのファイルをもとに、ブラウザの同じキャンバスに描きます | [Claude Code から使う](./claude-code.md) |
+| AI エージェントから | MCP サーバーです。Cursor、Codex、VS Code が、プロジェクトのファイルをもとに、ブラウザの同じキャンバスに描きます | [MCP](./mcp-clients.md) |
 
 ## できること
 
@@ -37,7 +37,7 @@ Chip AI Draw では、AI とチャットしながら draw.io の図を描いて�
 
 - Web アプリでの[描画と編集](./editor.md)
 - [バージョンと取り消し](./versions.md)
-- [Claude Code](./claude-code.md) や[ほかの MCP クライアント](./mcp-clients.md)から使う
+- [MCP](./mcp-clients.md)
 - [AWS 構成図](./aws-architecture.md)と[フローチャートとシーケンス図](./flowcharts.md)
 - [Docker で実行する](./docker.md)
 - [FAQ](./FAQ.md)

@@ -73,7 +73,7 @@ The model you chose has no vision support, that is, it cannot read images. Examp
 
 What to do:
 
-- In model settings, choose a model that can read images, such as GPT-5.2, Claude Sonnet 4.5 or Gemini 3 Pro.
+- In model settings, choose a model that can read images, such as GPT-5.2, Gemini 3 Pro.
 - For any other model, check the provider's page for that model to see whether it takes image input. Models with `vision` or `vl` in their name usually do.
 - If an image is refused for a model that reads images, update to v0.5.0 or later. Older versions guessed from the model name whether a model reads images, and the guess was sometimes wrong.
 

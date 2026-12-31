@@ -32,6 +32,7 @@ def bundle_mcp(archive, output, work):
             raise ValueError(f"MCP archive differs from the lockfile for {key}")
     shutil.copy2(lock, package_dir)
     shutil.copy2(ROOT / "packages/mcp-server/README.md", package_dir)
+    package.pop("devDependencies", None)
     package["bundleDependencies"] = list(package["dependencies"])
     package_file.write_text(json.dumps(package, indent=2) + "\n", encoding="utf-8")
     npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
@@ -39,6 +40,12 @@ def bundle_mcp(archive, output, work):
         raise RuntimeError("Node.js and npm are required to prepare the MCP archive")
     subprocess.run([npm, "ci", "--omit=dev", "--ignore-scripts", "--prefer-offline",
                     "--no-audit", "--no-fund"], cwd=package_dir, check=True)
+    # The reference client is a test fixture. Never bundle its SDK or a
+    # model-specific client as a runtime dependency, including transitive ones.
+    for manifest in (package_dir / "node_modules").rglob("package.json"):
+        name = json.loads(manifest.read_bytes()).get("name", "")
+        if name.startswith(("@modelcontextprotocol/", "@anthropic-ai/")):
+            raise ValueError("Unexpected SDK in production dependencies")
     for directory in (package_dir / "dist", package_dir / "node_modules"):
         for file in directory.rglob("*"):
             if file.is_file() and file.suffix in {".ts", ".cts", ".mts", ".tsx", ".map"}:

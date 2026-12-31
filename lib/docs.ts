@@ -35,7 +35,7 @@ export const DOCS_NAV: { group: Record<Locale, string>; files: string[] }[] = [
             ja: "はじめに",
             "zh-Hant": "入門",
         },
-        files: ["introduction", "claude-code", "mcp-clients"],
+        files: ["introduction", "mcp-clients"],
     },
     {
         group: {

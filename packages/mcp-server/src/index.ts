@@ -3,7 +3,7 @@
 /**
  * MCP Server for Chip AI Draw
  *
- * Enables AI agents (Claude Desktop, Cursor, etc.) to generate and edit
+ * Enables MCP clients to generate and edit
  * draw.io diagrams with real-time browser preview.
  *
  * Uses an embedded HTTP server - no external dependencies required.
@@ -23,16 +23,6 @@ import { spawn } from "node:child_process"
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { dirname, resolve } from "node:path"
-import {
-    McpServer,
-    type ToolCallback,
-} from "@modelcontextprotocol/sdk/server/mcp.js"
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
-import type { ZodRawShapeCompat } from "@modelcontextprotocol/sdk/server/zod-compat.js"
-import type {
-    CallToolResult,
-    ToolAnnotations,
-} from "@modelcontextprotocol/sdk/types.js"
 import open from "open"
 import { z } from "zod"
 import { agentInputShape } from "../../chip-core/agent-schema.ts"
@@ -120,6 +110,12 @@ import {
 import { Autosaver, defaultDataDir, expandHome } from "./persistence.ts"
 import { describeSelection } from "./selection.ts"
 import { getShapeLibrary, SHAPE_LIBRARY_LIST } from "./shape-library.ts"
+import {
+    type CallToolResult,
+    StdioServer,
+    type ToolAnnotations,
+    type ToolCallback,
+} from "./stdio.ts"
 import { XML_REFERENCE } from "./xml-reference.ts"
 
 // DOMParser/XMLSerializer globals for the XML helpers (Node has neither)
@@ -218,7 +214,7 @@ const fail = (text: string) => ({
 const require = createRequire(import.meta.url)
 const packageVersion: string = require("../package.json").version
 
-// Hosts truncate instructions (Claude Code at 2,048 characters) and may show
+// Some clients truncate instructions at 2,048 characters and may show
 // only the first 512, so the essentials come first. The full rules are in
 // DRAWING_GUIDE, returned by start_session.
 const INSTRUCTIONS = `Chip AI Draw edits native draw.io diagrams. Start with start_session. For 我的电路库 / my circuit library, call get_chip_catalog({"category":"library"}), copy the installed module ID and ports to place_circuit_module, then inspect_circuit. For data branches, taps and fanout, specify the main path and each branch in place_circuit_module.data_paths (lists of 1-based instance numbers). Report circuit warnings when present. For array templates call create_chip_array. Report saved signals and roles from verification.sites; inspect_chip_diagram can read further site_keys. For named architectures call place_architecture_preset, then inspect_chip_architecture. Use the session and page selectors to target the intended drawing. Use get_diagram to read the latest hand edits and get_selection when the user refers to selected cells.
@@ -233,12 +229,12 @@ const workbenchOnly = process.env.CHIP_MCP_PROFILE === "workbench"
 const profileInstructions = workbenchOnly
     ? `Use native chip tools on the active drawing. Start a session if none is open. For the user\u0027s circuit library (我的电路库), discover installed versions and pin keys with get_chip_catalog, category library. Copy the returned call to place modules. For any tapped data pipeline set count and data_paths in one place_circuit_module call. Give one list of 1-based instance numbers for the main path and one starting at the source of each branch. The workbench will select the actual data pins automatically. Use chain only for a straight cascade. Inspect the result and any warnings. Use create_chip_array for an array and place_architecture_preset for a named architecture. Use verification.sites for the actual saved signals and roles; inspect_chip_diagram reads additional site_keys. Verify architecture connections with inspect_chip_architecture. When reporting a bus, quote its verifiedExample.statement or a single returned wire statement. Use circuit_library to import, capture and export. For multi-page files use list_pages before editing and export a complete .drawio for handoff.`
     : INSTRUCTIONS
-const server = new McpServer(
+const server = new StdioServer(
     {
         name: "chip-ai-draw",
         version: packageVersion,
     },
-    { instructions: profileInstructions },
+    profileInstructions,
 )
 
 // The tools that write the diagram, and start_session, run one at a time:
@@ -260,17 +256,16 @@ const handoffTools = new Set([
 
 /**
  * Register a tool. The handler returns its result or throws: an exception
- * comes back as a tool error (the SDK would report it too, without the
- * "Error: " prefix and the log line). With needsSession the handler runs
+ * comes back as a tool error. With needsSession the handler runs
  * only when a session is active, so it can take activeSession() for
  * granted; write puts it in the queue above.
  */
-function registerTool<Args extends ZodRawShapeCompat | undefined = undefined>(
+function registerTool<Args extends z.ZodRawShape>(
     name: string,
     config: {
         title?: string
         description?: string
-        inputSchema?: Args
+        inputSchema: Args
         annotations?: ToolAnnotations
     },
     handler: ToolCallback<Args>,
@@ -1489,9 +1484,7 @@ function pageIdFor(xml: string, selector: PageSelector): string | undefined {
 // "then retry" would make the model run the write again
 const AFTER_WRITE_NEXT = "then call screenshot_diagram to see the result"
 
-// Screenshot size: Claude Desktop caps a tool result at about 150,000
-// characters, so retry smaller above 140,000 base64 characters. (Claude
-// Code 2.1 accepted a 240,000 character image in testing.)
+// Retry large tool results at a smaller size for clients with message limits.
 const SCREENSHOT_WIDTHS = [1000, 700]
 const MAX_SCREENSHOT_CHARS = 140_000
 
@@ -2272,8 +2265,7 @@ process.stdout.on("error", (err) => {
 async function main() {
     log.info("Starting MCP server for Chip AI Draw (embedded mode)...")
 
-    const transport = new StdioServerTransport()
-    await server.connect(transport)
+    server.listen(process.stdin, process.stdout)
 
     log.info("MCP server running on stdio")
 }

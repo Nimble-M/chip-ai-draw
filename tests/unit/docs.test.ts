@@ -27,7 +27,7 @@ describe("resolveDocLink", () => {
         expect(
             resolveDocLink(
                 "../../packages/mcp-server/README.md#configuration",
-                "docs/en/claude-code.md",
+                "docs/en/mcp-clients.md",
                 "en",
             ),
         ).toBe(
@@ -83,13 +83,13 @@ describe("docs files", () => {
             expect(doc.title).not.toBe(file)
             expect(fileOfSlug(docsPath(file).split("/")[2])).toBe(file)
         }
-        const doc = loadDoc("en", "claude-code")
+        const doc = loadDoc("en", "mcp-clients")
         expect(doc.headings[0]).toEqual({
             depth: 2,
             text: "Install",
             id: "install",
         })
-        expect(doc.summary).toMatch(/^The MCP server lets Claude Code/)
+        expect(doc.summary).toMatch(/^Install the local Chip AI Draw MCP/)
     })
 
     it("has every page in every language", () => {

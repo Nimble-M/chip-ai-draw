@@ -17,8 +17,6 @@ export type GalleryItem = {
     /** The exported SVG, under public/ */
     src: string
     category: GalleryCategory
-    /** The model that drew it, through Claude Code and the MCP server */
-    model: string
     /** As typed; prompts stay in English in every language */
     prompt: string
     /** The prompt came with a file, so it cannot be tried alone */
@@ -92,7 +90,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "kubernetes",
         src: "/gallery/kubernetes.svg",
         category: "cloud",
-        model: "Claude Opus 5.5",
         prompt: "Draw a Kubernetes deployment for a web shop: an ingress, web and API deployments with their services and pods, a Redis StatefulSet with a persistent volume, a ConfigMap, a Secret, and an autoscaler on the API.",
         title: {
             en: "Kubernetes deployment for a web shop",
@@ -105,7 +102,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "er-shop",
         src: "/gallery/er-shop.svg",
         category: "software",
-        model: "Claude Opus 5.5",
         prompt: "Draw an ER diagram for an online shop: customers, addresses, orders, order items, products, categories and payments, with primary and foreign keys and the cardinality of each relationship.",
         title: {
             en: "ER diagram of an online shop",
@@ -118,7 +114,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "transformer",
         src: "/gallery/transformer.svg",
         category: "ai",
-        model: "Claude Opus 5.5",
         prompt: "Give me an animated connector diagram of transformer's architecture.",
         title: {
             en: "Transformer architecture with animated connectors",
@@ -131,7 +126,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "bpmn-expense",
         src: "/gallery/bpmn-expense.svg",
         category: "process",
-        model: "Claude Opus 5.5",
         prompt: "Draw a BPMN process for an expense claim: a requester submits it, the manager approves or rejects it, finance checks the receipts and pays, and the claim goes back to the requester when receipts are missing.",
         title: {
             en: "BPMN expense claim process",
@@ -144,7 +138,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "aws-ha",
         src: "/gallery/aws-ha.svg",
         category: "cloud",
-        model: "Claude Opus 5.5",
         prompt: "Draw an AWS architecture for a highly available web app across two Availability Zones with AWS icons: Route 53, CloudFront with AWS WAF, an Application Load Balancer, ECS Fargate services in private subnets, Aurora PostgreSQL with a writer and a reader, ElastiCache for Redis, S3 for static assets, NAT gateways, and CloudWatch for monitoring.",
         title: {
             en: "Highly available web app on AWS",
@@ -157,7 +150,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "mindmap-launch",
         src: "/gallery/mindmap-launch.svg",
         category: "business",
-        model: "Claude Opus 5.5",
         prompt: "Draw a mind map for planning a product launch: goals, audience, messaging, channels, timeline, budget and metrics, each with a few ideas.",
         title: {
             en: "Product launch mind map",
@@ -170,7 +162,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "oauth-sequence",
         src: "/gallery/oauth-sequence.svg",
         category: "software",
-        model: "Claude Opus 5.5",
         prompt: "Draw a sequence diagram of an OAuth 2.0 login with PKCE between the user, a browser app, the identity provider and an API.",
         title: {
             en: "OAuth 2.0 login with PKCE",
@@ -183,7 +174,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "journey-map",
         src: "/gallery/journey-map.svg",
         category: "business",
-        model: "Claude Opus 5.5",
         prompt: "Draw a customer journey map for a mobile banking app across five stages (discover, sign up, first payment, everyday use, get help), with the customer's actions, touchpoints, feelings and pain points in each stage, and an opportunity for each pain point.",
         title: {
             en: "Customer journey map of a banking app",
@@ -196,7 +186,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "org-chart",
         src: "/gallery/org-chart.svg",
         category: "business",
-        model: "Claude Opus 5.5",
         prompt: "Draw an org chart for a 25-person startup: the CEO, a CTO with two engineering teams, a head of product with designers, a head of sales with account executives, and operations.",
         title: {
             en: "Org chart of a startup",
@@ -209,7 +198,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "rag-chat",
         src: "/gallery/rag-chat.svg",
         category: "ai",
-        model: "Claude Opus 5.5",
         prompt: "Generate a RAG architecture diagram for chat application. Use connected diagram for data ingestion",
         title: {
             en: "RAG for a chat application",
@@ -222,7 +210,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "gcp-analytics",
         src: "/gallery/gcp-analytics.svg",
         category: "cloud",
-        model: "Claude Opus 5.5",
         prompt: "Draw a Google Cloud analytics pipeline with GCP icons: apps send events to Pub/Sub, Dataflow processes the stream, raw data lands in Cloud Storage, BigQuery is the warehouse, Vertex AI trains a model on it, Looker shows dashboards, and Cloud Composer runs the nightly batch jobs.",
         title: {
             en: "Analytics pipeline on Google Cloud",
@@ -235,7 +222,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "swimlane-hiring",
         src: "/gallery/swimlane-hiring.svg",
         category: "process",
-        model: "Claude Opus 5.5",
         prompt: "Draw a swimlane diagram of a hiring process across the candidate, the recruiter, the hiring manager and the interview panel, from application to offer.",
         title: {
             en: "Hiring process in swimlanes",
@@ -248,7 +234,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "uml-library",
         src: "/gallery/uml-library.svg",
         category: "software",
-        model: "Claude Opus 5.5",
         prompt: "Draw a UML class diagram for a library system: Book, Copy, Member, Loan, Reservation, Librarian and Fine, with their main attributes, methods and the relationships between them.",
         title: {
             en: "UML class diagram of a library",
@@ -261,7 +246,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "gantt-app",
         src: "/gallery/gantt-app.svg",
         category: "business",
-        model: "Claude Opus 5.5",
         prompt: "Draw a Gantt chart for a 12-week mobile app launch: discovery, design, three development sprints, beta testing, app store review and launch, with milestones.",
         title: {
             en: "12-week app launch plan",
@@ -274,7 +258,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "azure-multiregion",
         src: "/gallery/azure-multiregion.svg",
         category: "cloud",
-        model: "Claude Opus 5.5",
         prompt: "Draw an Azure architecture for a web app that runs in two regions, with Azure icons: Azure Front Door, App Service in each region, Azure SQL Database with geo-replication, Azure Cache for Redis, Blob Storage, Key Vault, sign-in with Microsoft Entra ID, and Application Insights.",
         title: {
             en: "Web app in two Azure regions",
@@ -287,7 +270,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "cicd-github",
         src: "/gallery/cicd-github.svg",
         category: "cloud",
-        model: "Claude Opus 5.5",
         prompt: "Draw a CI/CD pipeline with GitHub Actions: on a pull request run lint, unit tests and a security scan in parallel, build a Docker image, deploy to staging, wait for approval, then deploy to production on AWS, with a rollback path.",
         title: {
             en: "CI/CD with GitHub Actions",
@@ -300,7 +282,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "order-states",
         src: "/gallery/order-states.svg",
         category: "software",
-        model: "Claude Opus 5.5",
         prompt: "Draw a state machine for an e-commerce order: created, payment pending, paid, packed, shipped, delivered, cancelled, refund requested and refunded, with the events between them.",
         title: {
             en: "Order state machine",
@@ -313,7 +294,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "office-network",
         src: "/gallery/office-network.svg",
         category: "cloud",
-        model: "Claude Opus 5.5",
         prompt: "Draw a network diagram of a small office with Cisco icons: the internet, a firewall, a router, a core switch, Wi-Fi access points, laptops, a file server, a printer and a separate guest VLAN.",
         title: {
             en: "Small office network",
@@ -326,7 +306,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "resnet50",
         src: "/gallery/resnet50.svg",
         category: "ai",
-        model: "Claude Opus 5.5",
         prompt: "Give me an animated architecture diagram of the ResNet50 model.",
         title: {
             en: "ResNet50 model architecture",
@@ -339,7 +318,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "scrum",
         src: "/gallery/scrum.svg",
         category: "process",
-        model: "Claude Opus 5.5",
         prompt: "Generate agile scrum workflow diagram for software development team.",
         title: {
             en: "Agile Scrum workflow",
@@ -352,7 +330,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "auth-serverless",
         src: "/gallery/auth-serverless.svg",
         category: "cloud",
-        model: "Claude Opus 5.5",
         prompt: "Generate authentication process using React with AWS. Use Serverless architecture.",
         title: {
             en: "Serverless sign-in with React and AWS",
@@ -365,7 +342,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "paper-cot",
         src: "/gallery/paper-cot.svg",
         category: "ai",
-        model: "Claude Opus 5.5",
         prompt: "Summarize this paper as a diagram",
         attachment: "file",
         title: {
@@ -379,7 +355,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
         id: "cat",
         src: "/gallery/cat.svg",
         category: "drawing",
-        model: "Claude Opus 5.5",
         prompt: "Draw a cute cat for me.",
         title: {
             en: "A cat drawn with shapes",

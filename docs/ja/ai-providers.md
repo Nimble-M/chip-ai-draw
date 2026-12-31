@@ -27,28 +27,6 @@ OPENAI_BASE_URL=https://your-custom-endpoint/v1
 
 LM Studio などのローカルな OpenAI 互換サーバーも同じ方法で使えます。ベース URL を `http://localhost:1234/v1`（LM Studio の既定ポート）に設定し、API キーには `lm-studio` など空でない任意の値を入力してください。上の環境変数でも、設定の「モデル」タブでも設定できます。
 
-### Anthropic
-
-```bash
-ANTHROPIC_API_KEY=your_api_key
-AI_MODEL=claude-sonnet-4-5-20250929
-```
-
-Bearer トークンでサインインすることもできます。OAuth スタイルのトークンを発行するゲートウェイを経由する場合などです。
-
-```bash
-ANTHROPIC_AUTH_TOKEN=your_auth_token
-AI_MODEL=claude-sonnet-4-5-20250929
-```
-
-`ANTHROPIC_API_KEY` は `x-api-key` ヘッダーで送信され、`ANTHROPIC_AUTH_TOKEN` は `Authorization: Bearer <token>` で送信されます。2 つは同時に使えないので、どちらか一方だけを設定してください。
-
-必要に応じて、カスタムエンドポイントを設定できます。
-
-```bash
-ANTHROPIC_BASE_URL=https://your-custom-endpoint
-```
-
 ### Google Gemini
 
 ```bash
@@ -168,7 +146,7 @@ MIMO_BASE_URL=https://token-plan-cn.xiaomimimo.com/v1
 
 ```bash
 OPENROUTER_API_KEY=your_api_key
-AI_MODEL=anthropic/claude-sonnet-4
+AI_MODEL=openai/gpt-4o
 ```
 
 必要に応じて、カスタムエンドポイントを設定できます。
@@ -179,11 +157,11 @@ OPENROUTER_BASE_URL=https://your-custom-endpoint
 
 ### AIHubMix
 
-AIHubMix では、1 つの API キーで Claude、GPT、Gemini、DeepSeek などのモデルを使えます。
+AIHubMix では、1 つの API キーで GPT、Gemini、DeepSeek などのモデルを使えます。
 
 ```bash
 AIHUBMIX_API_KEY=your_api_key
-AI_MODEL=claude-sonnet-4-5-20250929
+AI_MODEL=gpt-4o
 ```
 
 必要に応じて、カスタムエンドポイントを設定できます。
@@ -283,7 +261,6 @@ AI_MODEL=openai/gpt-4o
 | `AI_MODEL` | モデル |
 |---|---|
 | `openai/gpt-4o` | OpenAI GPT-4o |
-| `anthropic/claude-sonnet-4-5` | Anthropic Claude Sonnet 4.5 |
 | `google/gemini-2.0-flash` | Google Gemini 2.0 Flash |
 
 `AI_GATEWAY_BASE_URL` を設定しない場合は、デフォルトの Vercel Gateway URL（`https://ai-gateway.vercel.sh/v1/ai`）が使われます。カスタムベース URL は次の場合に便利です。
@@ -301,10 +278,9 @@ API キーは [Vercel AI Gateway のダッシュボード](https://vercel.com/ai
 AWS_REGION=us-west-2
 AWS_ACCESS_KEY_ID=your_access_key_id
 AWS_SECRET_ACCESS_KEY=your_secret_access_key
-AI_MODEL=global.anthropic.claude-sonnet-5-5
+AI_MODEL=your_bedrock_model_id
 ```
 
-最近の Claude モデルは、推論プロファイル（inference profile）の ID でのみ呼び出せます。この ID は `global.` や `us.` などのリージョン接頭辞で始まります。`anthropic.claude-sonnet-5-5` のような接頭辞なしの ID では「on-demand throughput isn't supported」というエラーになります。
 
 AWS 上（Lambda や、IAM ロールを持つ EC2）では、認証情報は IAM ロールから自動的に取得されます。
 
@@ -405,7 +381,7 @@ AI_MODEL=your_model_id
 複数のプロバイダーの API キーを設定した場合は、`AI_PROVIDER` を設定する必要があります。
 
 ```bash
-AI_PROVIDER=google  # または: openai, anthropic, google, vertexai, azure, bedrock, ollama, openrouter, aihubmix, deepseek, siliconflow, sglang, gateway, edgeone, doubao, modelscope, glm, qwen, qiniu, kimi, minimax, novita, mimo, atlascloud, custom
+AI_PROVIDER=google  # または: openai, google, vertexai, azure, bedrock, ollama, openrouter, aihubmix, deepseek, siliconflow, sglang, gateway, edgeone, doubao, modelscope, glm, qwen, qiniu, kimi, minimax, novita, mimo, atlascloud, custom
 ```
 
 ## 全ユーザーに複数のモデルを提供する
@@ -464,7 +440,7 @@ AI_MODEL=doubao-seed-1-8-251228,doubao-seed-1-6-flash-250828,doubao-seed-1-6-251
 | フィールド | 必須 | 内容 |
 |---|---|---|
 | `name` | はい | 表示名です。同じプロバイダーに複数の設定を作れます |
-| `provider` | はい | プロバイダーの種類です（`openai`、`anthropic`、`google`、`bedrock` など） |
+| `provider` | はい | プロバイダーの種類です（`openai`、`google`、`bedrock` など） |
 | `models` | はい | モデル ID のリストです |
 | `default` | いいえ | `true` にすると、このプロバイダーの最初のモデルがデフォルトで選ばれます |
 | `apiKeyEnv` | いいえ | API キーを入れる独自の環境変数名です。指定しない場合は、`OPENAI_API_KEY` などプロバイダーの標準の変数を使います。環境変数名の配列も指定できます。リクエストごとに値のある変数から 1 つがランダムに選ばれ、負荷が複数のキーに分散されます |
@@ -479,13 +455,12 @@ AI_MODEL=doubao-seed-1-8-251228,doubao-seed-1-6-flash-250828,doubao-seed-1-6-251
 
 図を描くとき、モデルは厳密な形式に従った長い draw.io XML を書きます。そのため、この作業にはとても高い性能のモデルが必要です。
 
-推奨モデル：Claude Sonnet 4.5 または Opus 4.5。
 
 Ollama もプロバイダーとして使えます。ただしこの作業では、DeepSeek R1 や Qwen3-235B のような高性能なモデルをローカルで動かす場合でないと、たいてい実用的ではありません。
 
 | 目的 | 使うもの |
 |---|---|
-| 最高の体験 | 画像を読めるモデル（GPT-4o、Claude、Gemini）。画像から図を作る機能に使います |
+| 最高の体験 | 画像を読めるモデル（GPT-4o、Gemini）。画像から図を作る機能に使います |
 | 低コスト | DeepSeek。競争力のある価格です |
 | プライバシー | Ollama。完全にローカルで、オフラインで動きます。高性能なハードウェアが必要です |
 | 柔軟性 | OpenRouter。1 つの API で多くのモデルを使えます |

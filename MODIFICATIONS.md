@@ -6,6 +6,10 @@ Chip AI Draw is independently maintained by Nimble_Minion and contributors. It i
 
 The project adds parametric chip graphics, circuit wiring and versioned libraries, architecture templates, shared drawing sessions, Copilot context handling, MCP handoff, an independent desktop identity and native Windows and Linux packaging. The original deployment workflows and signing configuration are omitted. The upstream license text is preserved at [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt). See [NOTICE](NOTICE) for licensing scope.
 
+## Release integration
+
+The server uses a project-local MCP stdio adapter and only uses the reference SDK for development interoperability tests. The distribution omits client-specific plugins. Setup guides cover independent stdio clients.
+
 ## Modified or replaced upstream files
 
 The following files were changed or replaced for Chip AI Draw. This list also identifies binary, generated and strict-format assets that cannot carry a source comment.
@@ -46,6 +50,8 @@ The following files were changed or replaced for Chip AI Draw. This list also id
 - `components/settings-dialog.tsx`
 - `components/site/doc-markdown.tsx`
 - `components/site/gallery-items.ts`
+- `components/site/gallery.tsx`
+- `components/site/mcp-demo.tsx`
 - `components/site/not-found-page.tsx`
 - `components/site/site-footer.tsx`
 - `components/site/site-header.tsx`
@@ -61,20 +67,24 @@ The following files were changed or replaced for Chip AI Draw. This list also id
 - `docs/cn/claude-code.md`
 - `docs/cn/cloudflare-deploy.md`
 - `docs/cn/docker.md`
+- `docs/cn/flowcharts.md`
 - `docs/cn/introduction.md`
 - `docs/cn/mcp-clients.md`
 - `docs/cn/offline-deployment.md`
 - `docs/cn/settings.md`
+- `docs/cn/versions.md`
 - `docs/en/FAQ.md`
 - `docs/en/ai-providers.md`
 - `docs/en/aws-architecture.md`
 - `docs/en/claude-code.md`
 - `docs/en/cloudflare-deploy.md`
 - `docs/en/docker.md`
+- `docs/en/flowcharts.md`
 - `docs/en/introduction.md`
 - `docs/en/mcp-clients.md`
 - `docs/en/offline-deployment.md`
 - `docs/en/settings.md`
+- `docs/en/versions.md`
 - `docs/ja/FAQ.md`
 - `docs/ja/README_JA.md`
 - `docs/ja/ai-providers.md`
@@ -82,10 +92,12 @@ The following files were changed or replaced for Chip AI Draw. This list also id
 - `docs/ja/claude-code.md`
 - `docs/ja/cloudflare-deploy.md`
 - `docs/ja/docker.md`
+- `docs/ja/flowcharts.md`
 - `docs/ja/introduction.md`
 - `docs/ja/mcp-clients.md`
 - `docs/ja/offline-deployment.md`
 - `docs/ja/settings.md`
+- `docs/ja/versions.md`
 - `docs/shape-libraries/README.md`
 - `docs/shape-libraries/alibaba_cloud.md`
 - `docs/shape-libraries/aws4.md`
@@ -102,10 +114,12 @@ The following files were changed or replaced for Chip AI Draw. This list also id
 - `docs/tw/claude-code.md`
 - `docs/tw/cloudflare-deploy.md`
 - `docs/tw/docker.md`
+- `docs/tw/flowcharts.md`
 - `docs/tw/introduction.md`
 - `docs/tw/mcp-clients.md`
 - `docs/tw/offline-deployment.md`
 - `docs/tw/settings.md`
+- `docs/tw/versions.md`
 - `electron/electron-builder.yml`
 - `electron/electron.d.ts`
 - `electron/main/app-menu.ts`
@@ -170,6 +184,7 @@ The following files were changed or replaced for Chip AI Draw. This list also id
 - `packages/mcp-server/src/diagram-operations.ts`
 - `packages/mcp-server/src/drawing-guide.ts`
 - `packages/mcp-server/src/edit-diagram.ts`
+- `packages/mcp-server/src/exclusive.ts`
 - `packages/mcp-server/src/index.ts`
 - `packages/mcp-server/src/new-diagram.ts`
 - `packages/mcp-server/src/persistence.ts`

@@ -1,3 +1,4 @@
+// Modified for Chip AI Draw (2027). See MODIFICATIONS.md.
 "use client"
 
 import { RotateCcw } from "lucide-react"
@@ -6,7 +7,7 @@ import { SERVERLESS_SVG, withOwnId } from "./serverless-diagram"
 
 /*
  * A scripted demo of the MCP server for the docs: in a terminal, the user asks
- * Claude Code for a diagram, the agent reads the project and calls the drawio
+ * a local client for a diagram, the agent reads the project and calls the drawio
  * tools; the browser preview next to it opens and the diagram appears shape by
  * shape. Nothing calls an AI.
  */
@@ -175,7 +176,7 @@ export function McpDemo({ texts }: { texts: McpDemoTexts }) {
                     <span className="size-2.5 rounded-full bg-white/20" />
                     <span className="size-2.5 rounded-full bg-white/20" />
                     <span className="ml-2 font-mono text-[11.5px] text-white/50">
-                        claude
+                        MCP
                     </span>
                 </div>
                 <div className="flex min-h-0 flex-1 flex-col justify-end gap-1.5 overflow-hidden p-3 font-mono text-[12px] leading-relaxed [font-variant-ligatures:none] [mask-image:linear-gradient(to_bottom,transparent,#000_40px)]">

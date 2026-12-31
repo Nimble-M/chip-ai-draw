@@ -27,28 +27,6 @@ OPENAI_BASE_URL=https://your-custom-endpoint/v1
 
 LM Studio and other local OpenAI-compatible servers work the same way. Set the base URL to `http://localhost:1234/v1` (LM Studio's default port) and use any non-empty API key, such as `lm-studio`. This works with the environment variables above and in the Models tab of Settings.
 
-### Anthropic
-
-```bash
-ANTHROPIC_API_KEY=your_api_key
-AI_MODEL=claude-sonnet-4-5-20250929
-```
-
-You can also sign in with a Bearer token, for example when you go through a gateway that issues OAuth-style tokens:
-
-```bash
-ANTHROPIC_AUTH_TOKEN=your_auth_token
-AI_MODEL=claude-sonnet-4-5-20250929
-```
-
-`ANTHROPIC_API_KEY` is sent as the `x-api-key` header, and `ANTHROPIC_AUTH_TOKEN` is sent as `Authorization: Bearer <token>`. The two cannot be used together, so set only one.
-
-Optionally, set a custom endpoint:
-
-```bash
-ANTHROPIC_BASE_URL=https://your-custom-endpoint
-```
-
 ### Google Gemini
 
 ```bash
@@ -168,7 +146,7 @@ MIMO_BASE_URL=https://token-plan-cn.xiaomimimo.com/v1
 
 ```bash
 OPENROUTER_API_KEY=your_api_key
-AI_MODEL=anthropic/claude-sonnet-4
+AI_MODEL=openai/gpt-4o
 ```
 
 Optionally, set a custom endpoint:
@@ -179,11 +157,11 @@ OPENROUTER_BASE_URL=https://your-custom-endpoint
 
 ### AIHubMix
 
-AIHubMix gives you Claude, GPT, Gemini, DeepSeek and other models with one API key.
+AIHubMix gives you GPT, Gemini, DeepSeek and other models with one API key.
 
 ```bash
 AIHUBMIX_API_KEY=your_api_key
-AI_MODEL=claude-sonnet-4-5-20250929
+AI_MODEL=gpt-4o
 ```
 
 Optionally, set a custom endpoint:
@@ -283,7 +261,6 @@ Model ids take the form `provider/model`:
 | `AI_MODEL` | Model |
 |---|---|
 | `openai/gpt-4o` | OpenAI GPT-4o |
-| `anthropic/claude-sonnet-4-5` | Anthropic Claude Sonnet 4.5 |
 | `google/gemini-2.0-flash` | Google Gemini 2.0 Flash |
 
 If `AI_GATEWAY_BASE_URL` is not set, the default Vercel Gateway URL (`https://ai-gateway.vercel.sh/v1/ai`) is used. A custom base URL is useful for:
@@ -301,10 +278,9 @@ Get your API key from the [Vercel AI Gateway dashboard](https://vercel.com/ai-ga
 AWS_REGION=us-west-2
 AWS_ACCESS_KEY_ID=your_access_key_id
 AWS_SECRET_ACCESS_KEY=your_secret_access_key
-AI_MODEL=global.anthropic.claude-sonnet-5-5
+AI_MODEL=your_bedrock_model_id
 ```
 
-Recent Claude models answer only through an inference profile id. This id starts with a region prefix such as `global.` or `us.`. The plain id (`anthropic.claude-sonnet-5-5`) fails with "on-demand throughput isn't supported".
 
 On AWS (Lambda, or EC2 with an IAM role), the credentials come from the IAM role automatically.
 
@@ -405,7 +381,7 @@ If you set the API key of only one provider, the server detects that provider an
 If you set API keys for several providers, you must set `AI_PROVIDER`:
 
 ```bash
-AI_PROVIDER=google  # or: openai, anthropic, google, vertexai, azure, bedrock, ollama, openrouter, aihubmix, deepseek, siliconflow, sglang, gateway, edgeone, doubao, modelscope, glm, qwen, qiniu, kimi, minimax, novita, mimo, atlascloud, custom
+AI_PROVIDER=google  # or: openai, google, vertexai, azure, bedrock, ollama, openrouter, aihubmix, deepseek, siliconflow, sglang, gateway, edgeone, doubao, modelscope, glm, qwen, qiniu, kimi, minimax, novita, mimo, atlascloud, custom
 ```
 
 ## Offer several models to all users
@@ -464,7 +440,7 @@ This is a short way to write the same `ai-models.json`. For several providers, o
 | Field | Required | What it does |
 |---|---|---|
 | `name` | Yes | The display name. Several configs can use the same provider |
-| `provider` | Yes | The provider type (`openai`, `anthropic`, `google`, `bedrock` and so on) |
+| `provider` | Yes | The provider type (`openai`, `google`, `bedrock` and so on) |
 | `models` | Yes | The list of model IDs |
 | `default` | No | `true` selects this provider's first model as the default |
 | `apiKeyEnv` | No | The name of a custom API key variable. Without it, the provider's standard variable is used, such as `OPENAI_API_KEY`. It can also be an array of variable names: each request picks one that has a value at random, which spreads the load over several keys |
@@ -479,13 +455,12 @@ This is a short way to write the same `ai-models.json`. For several providers, o
 
 To draw, the model writes long draw.io XML that must follow a strict format, so this task needs a very capable model.
 
-Recommended models: Claude Sonnet 4.5 or Opus 4.5.
 
 Ollama is supported as a provider. For this task, it is usually practical only when you run a strong model such as DeepSeek R1 or Qwen3-235B locally.
 
 | What you want | What to use |
 |---|---|
-| The best experience | A model that can read images (GPT-4o, Claude, Gemini), for turning images into diagrams |
+| The best experience | A model that can read images (GPT-4o, Gemini), for turning images into diagrams |
 | A low cost | DeepSeek, which has competitive prices |
 | Privacy | Ollama, fully local and offline. It needs powerful hardware |
 | Flexibility | OpenRouter, which gives you many models through one API |

@@ -9,7 +9,7 @@ Chip AI Draw 让您通过和 AI 对话来绘制和修改 draw.io 图表。您描
 
 | 在哪里用 | 您会得到什么 | 从这里开始 |
 |---|---|---|
-| 在 AI 代理里 | 一个 MCP 服务器：Claude Code、Cursor、Codex 和 VS Code 根据您项目里的文件，在您浏览器里的同一块画布上画图 | [在 Claude Code 里使用](./claude-code.md) |
+| 在 AI 代理里 | 一个 MCP 服务器：Cursor、Codex 和 VS Code 根据您项目里的文件，在您浏览器里的同一块画布上画图 | [MCP](./mcp-clients.md) |
 
 ## 您可以做什么
 
@@ -37,7 +37,7 @@ Chip AI Draw 让您通过和 AI 对话来绘制和修改 draw.io 图表。您描
 
 - 在网页版里[绘制和编辑](./editor.md)
 - [版本与撤销](./versions.md)
-- [在 Claude Code 里使用](./claude-code.md)，或在[其他 MCP 客户端](./mcp-clients.md)里使用
+- [MCP](./mcp-clients.md)
 - [AWS 架构图](./aws-architecture.md)，以及[流程图和时序图](./flowcharts.md)
 - [使用 Docker 运行](./docker.md)
 - [常见问题解答](./FAQ.md)

@@ -3,6 +3,8 @@
 
 Chip AI Draw MCP 使用本地安装包和 Node.js 22+。在客户端以 stdio 启动后，可从外部 Agent 操作本地预览。用绝对路径打开或导出 .drawio 文件，与桌面编辑器交换图纸。
 
+## 安装
+
     npm install -g ./chip-ai-draw-mcp.tgz
     codex mcp add chip-ai-draw -- chip-ai-draw-mcp
 

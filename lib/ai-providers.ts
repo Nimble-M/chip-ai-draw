@@ -1139,7 +1139,7 @@ export function getAIModel(clientOverrides?: ClientOverrides): ModelConfig {
             )
         }
         throw new Error(
-            `AI_MODEL environment variable is required. Example: AI_MODEL=claude-sonnet-4-5`,
+            `AI_MODEL is required. Set it to a model ID supported by your provider.`,
         )
     }
 

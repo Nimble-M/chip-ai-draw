@@ -72,7 +72,7 @@ const dataDir = mkdtempSync(path.join(tmpdir(), "mcp-wiring-"))
 const SAVED_ID = "mcp-aaaaaaaa-bbb"
 const SAVED_DIAGRAM = `<mxfile><diagram id="p" name="Flow"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="a" vertex="1" parent="1"/></root></mxGraphModel></diagram></mxfile>`
 
-// Claude Code truncates tool descriptions and server instructions here
+// Some clients truncate tool descriptions and server instructions here
 const MAX_DESCRIPTION = 2048
 
 // The server reads <DRAWIO_DATA_DIR>/instructions.md into the guide; a

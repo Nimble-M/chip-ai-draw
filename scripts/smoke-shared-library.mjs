@@ -7,7 +7,7 @@ import path from "node:path"
 import { _electron as electron, expect } from "@playwright/test"
 
 const [exe, server] = process.argv.slice(2)
-const req = createRequire(path.resolve(server))
+const req = createRequire(path.resolve("packages/mcp-server/package.json"))
 const { Client } = req("@modelcontextprotocol/sdk/client/index.js")
 const { StdioClientTransport } = req(
     "@modelcontextprotocol/sdk/client/stdio.js",

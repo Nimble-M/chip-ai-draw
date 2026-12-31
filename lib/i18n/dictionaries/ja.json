@@ -66,8 +66,8 @@
         "creativeDescription": "楽しくてクリエイティブなものを描く",
         "cachedNote": "例を選んでから送信を押してください。保存済みの回答がすぐに表示され、AI は呼び出しません。",
         "mcpServer": "MCP サーバー",
-        "mcpDescription": "Claude Desktop、VS Code、Cursor で使用",
-        "mcpTagline": "Claude Code、Cursor、VS Code がローカルのファイルやコードを読んで図を描きます。キャンバスはここと同じで、リアルタイム表示、変更のハイライト、取り消しができます。"
+        "mcpDescription": "Codex、VS Code、Cursor で使用",
+        "mcpTagline": "Codex、Cursor、VS Code がローカルのファイルやコードを読んで図を描きます。キャンバスはここと同じで、リアルタイム表示、変更のハイライト、取り消しができます。"
     },
     "settings": {
         "title": "設定",

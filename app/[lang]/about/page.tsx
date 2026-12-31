@@ -331,7 +331,7 @@ function Example({
 }: {
     example: GalleryItem
     lang: Locale
-    labels: { promptLabel: string; modelLabel: string }
+    labels: { promptLabel: string }
     /** The first example spans both columns */
     wide?: boolean
 }) {
@@ -363,12 +363,6 @@ function Example({
                         {labels.promptLabel}
                     </span>{" "}
                     <span lang="en">{example.prompt}</span>
-                </p>
-                <p className="mt-1 text-[13px] text-muted-foreground">
-                    <span className="font-medium text-foreground">
-                        {labels.modelLabel}
-                    </span>{" "}
-                    {example.model}
                 </p>
             </figcaption>
         </figure>

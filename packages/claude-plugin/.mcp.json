@@ -1,8 +1,0 @@
-{
-    "mcpServers": {
-        "chip-ai-draw": {
-            "command": "chip-ai-draw-mcp",
-            "args": []
-        }
-    }
-}

@@ -27,28 +27,6 @@ OPENAI_BASE_URL=https://your-custom-endpoint/v1
 
 LM Studio 等本機 OpenAI 相容服務也用同樣的方式。把基礎 URL 設為 `http://localhost:1234/v1`（LM Studio 的預設連接埠），API Key 填任意非空值即可，例如 `lm-studio`。在上面的環境變數裡，或在「設定」的「模型」分頁裡設定都可以。
 
-### Anthropic
-
-```bash
-ANTHROPIC_API_KEY=your_api_key
-AI_MODEL=claude-sonnet-4-5-20250929
-```
-
-也可以用 Bearer 權杖驗證，例如透過會核發 OAuth 風格權杖的閘道時：
-
-```bash
-ANTHROPIC_AUTH_TOKEN=your_auth_token
-AI_MODEL=claude-sonnet-4-5-20250929
-```
-
-`ANTHROPIC_API_KEY` 會作為 `x-api-key` 標頭傳送，`ANTHROPIC_AUTH_TOKEN` 會作為 `Authorization: Bearer <token>` 傳送。兩者不能同時使用，只設定其中一個。
-
-也可以設定自訂端點：
-
-```bash
-ANTHROPIC_BASE_URL=https://your-custom-endpoint
-```
-
 ### Google Gemini
 
 ```bash
@@ -168,7 +146,7 @@ MIMO_BASE_URL=https://token-plan-cn.xiaomimimo.com/v1
 
 ```bash
 OPENROUTER_API_KEY=your_api_key
-AI_MODEL=anthropic/claude-sonnet-4
+AI_MODEL=openai/gpt-4o
 ```
 
 也可以設定自訂端點：
@@ -179,11 +157,11 @@ OPENROUTER_BASE_URL=https://your-custom-endpoint
 
 ### AIHubMix
 
-AIHubMix 用一個 API Key 提供 Claude、GPT、Gemini、DeepSeek 等模型。
+AIHubMix 用一個 API Key 提供 GPT、Gemini、DeepSeek 等模型。
 
 ```bash
 AIHUBMIX_API_KEY=your_api_key
-AI_MODEL=claude-sonnet-4-5-20250929
+AI_MODEL=gpt-4o
 ```
 
 也可以設定自訂端點：
@@ -283,7 +261,6 @@ AI_MODEL=openai/gpt-4o
 | `AI_MODEL` | 模型 |
 |---|---|
 | `openai/gpt-4o` | OpenAI GPT-4o |
-| `anthropic/claude-sonnet-4-5` | Anthropic Claude Sonnet 4.5 |
 | `google/gemini-2.0-flash` | Google Gemini 2.0 Flash |
 
 如果沒有設定 `AI_GATEWAY_BASE_URL`，會使用預設的 Vercel Gateway URL（`https://ai-gateway.vercel.sh/v1/ai`）。自訂基礎 URL 適用於：
@@ -301,10 +278,9 @@ AI_MODEL=openai/gpt-4o
 AWS_REGION=us-west-2
 AWS_ACCESS_KEY_ID=your_access_key_id
 AWS_SECRET_ACCESS_KEY=your_secret_access_key
-AI_MODEL=global.anthropic.claude-sonnet-5-5
+AI_MODEL=your_bedrock_model_id
 ```
 
-較新的 Claude 模型只能透過推論設定檔（inference profile）的 ID 呼叫。這種 ID 以地區字首開頭，例如 `global.` 或 `us.`。直接用 `anthropic.claude-sonnet-5-5` 這樣不帶字首的 ID 會出現錯誤「on-demand throughput isn't supported」。
 
 在 AWS 上（Lambda，或帶有 IAM 角色的 EC2），憑證會自動從 IAM 角色取得。
 
@@ -405,7 +381,7 @@ AI_MODEL=your_model_id
 如果您設定了多家服務商的 API Key，就必須設定 `AI_PROVIDER`：
 
 ```bash
-AI_PROVIDER=google  # 或：openai, anthropic, google, vertexai, azure, bedrock, ollama, openrouter, aihubmix, deepseek, siliconflow, sglang, gateway, edgeone, doubao, modelscope, glm, qwen, qiniu, kimi, minimax, novita, mimo, atlascloud, custom
+AI_PROVIDER=google  # 或：openai, google, vertexai, azure, bedrock, ollama, openrouter, aihubmix, deepseek, siliconflow, sglang, gateway, edgeone, doubao, modelscope, glm, qwen, qiniu, kimi, minimax, novita, mimo, atlascloud, custom
 ```
 
 ## 為所有使用者提供多個模型
@@ -464,7 +440,7 @@ AI_MODEL=doubao-seed-1-8-251228,doubao-seed-1-6-flash-250828,doubao-seed-1-6-251
 | 欄位 | 必填 | 作用 |
 |---|---|---|
 | `name` | 是 | 顯示名稱。同一家服務商可以有多份設定 |
-| `provider` | 是 | 服務商類型（`openai`、`anthropic`、`google`、`bedrock` 等） |
+| `provider` | 是 | 服務商類型（`openai`、`google`、`bedrock` 等） |
 | `models` | 是 | 模型 ID 列表 |
 | `default` | 否 | 設為 `true` 時，預設選取這家服務商的第一個模型 |
 | `apiKeyEnv` | 否 | 自訂的 API Key 環境變數名稱。不填時使用服務商的標準變數，例如 `OPENAI_API_KEY`。也可以寫成環境變數名稱陣列：每次請求從有值的變數中隨機選一個，把負載分攤到多個 Key 上 |
@@ -479,13 +455,12 @@ AI_MODEL=doubao-seed-1-8-251228,doubao-seed-1-6-flash-250828,doubao-seed-1-6-251
 
 畫圖時，模型要寫出很長的 draw.io XML，並且必須符合嚴格的格式，所以這項任務需要能力很強的模型。
 
-推薦模型：Claude Sonnet 4.5 或 Opus 4.5。
 
 Ollama 可以作為服務商使用。但對這項任務來說，通常只有在本機執行 DeepSeek R1 或 Qwen3-235B 這樣的強大模型時才實用。
 
 | 您想要 | 推薦使用 |
 |---|---|
-| 最佳體驗 | 能讀圖片的模型（GPT-4o、Claude、Gemini），用於把圖片轉成圖表 |
+| 最佳體驗 | 能讀圖片的模型（GPT-4o、Gemini），用於把圖片轉成圖表 |
 | 低成本 | DeepSeek，價格有競爭力 |
 | 隱私 | Ollama，完全在本機離線執行。需要效能強大的硬體 |
 | 靈活 | OpenRouter，透過一個 API 使用眾多模型 |

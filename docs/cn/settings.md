@@ -26,7 +26,7 @@
 
 演示站自带模型，这些模型不需要 API Key，每天有用量限制。如果想使用其他模型，或者不受这个限制，请用您自己的 API Key 添加服务商：
 
-1. 在“模型”标签页里选择一个服务商，例如 OpenAI、Anthropic、Google、DeepSeek、Amazon Bedrock 或 Ollama。点“获取 API Key”会打开该服务商创建 Key 的页面。
+1. 在“模型”标签页里选择一个服务商，例如 OpenAI、Google、DeepSeek、Amazon Bedrock 或 Ollama。点“获取 API Key”会打开该服务商创建 Key 的页面。
 2. 填入 Key。有些服务商还可以填写基础 URL，例如自定义的网关或本地服务器。
 3. 添加模型：选择推荐的模型，获取服务商的完整模型列表，或者输入模型 ID。
 4. “测试”会给每个模型发一条很短的消息，确认 Key 和模型都能用。

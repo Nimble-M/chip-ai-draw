@@ -1,3 +1,4 @@
+// Modified for Chip AI Draw (2027). See MODIFICATIONS.md.
 "use client"
 
 import { Check, Copy, Maximize2, SquarePen, X } from "lucide-react"
@@ -104,9 +105,6 @@ function Card({
                 <span className="flex flex-wrap gap-1.5 text-[11.5px] text-muted-foreground">
                     <span className="rounded-md bg-muted px-1.5 py-0.5">
                         {category?.label[lang]}
-                    </span>
-                    <span className="rounded-md bg-marker-soft px-1.5 py-0.5 text-marker-ink">
-                        {item.model}
                     </span>
                 </span>
                 <h3 className="mt-2 text-[15px] leading-snug font-semibold">

@@ -29,12 +29,15 @@ This requires Python 3.12+ as `python3`. On Windows you can run `py -3 scripts/r
 
 ## Connect a client
 
-For Codex and Claude Code, add the installed server to the client.
+The published server implements MCP over stdio with a local JSON-RPC adapter. It supports the initialization handshake through revision `2025-11-25`, tool discovery and calls, prompts, ping and cancellation. Each request occupies one line of at most 64 MiB. No model account or hosted MCP relay is required. Your client controls where it sends tool results.
+
+The TypeScript reference client is used only for development interoperability tests. It is excluded from the offline installation archive.
+
+For Codex, add the installed server to the client.
 
     codex mcp add chip-ai-draw -- chip-ai-draw-mcp
-    claude mcp add --transport stdio chip-ai-draw -- chip-ai-draw-mcp
 
-For Cursor and Claude Desktop, add a stdio entry to the MCP configuration.
+For Cursor or another compatible client, add a stdio entry to the MCP configuration.
 
     {
       "mcpServers": {

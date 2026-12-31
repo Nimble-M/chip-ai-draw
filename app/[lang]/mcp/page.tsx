@@ -24,7 +24,6 @@ const descriptions = {
 }
 
 const clients = {
-    claude: "claude mcp add --transport stdio chip-ai-draw -- chip-ai-draw-mcp",
     codex: "codex mcp add chip-ai-draw -- chip-ai-draw-mcp",
     vscode: JSON.stringify(
         {
@@ -103,18 +102,13 @@ export default async function Mcp({ params }: Props) {
                                 items: [{ code: clients.codex }],
                             },
                             {
-                                id: "claude",
-                                label: "Claude Code",
-                                items: [{ code: clients.claude }],
-                            },
-                            {
                                 id: "vscode",
                                 label: "VS Code",
                                 items: [{ code: clients.vscode }],
                             },
                             {
                                 id: "cursor",
-                                label: "Cursor / Claude Desktop",
+                                label: "Cursor",
                                 items: [{ code: clients.cursor }],
                             },
                         ]}

@@ -1,3 +1,4 @@
+<!-- Modified for Chip AI Draw (2027). See MODIFICATIONS.md. -->
 # Versions and undo
 
 Every change the AI makes is saved as a version, so you can try a request, look at the result and go back if you don't like it.
@@ -30,4 +31,4 @@ Once there are two versions or more, the Versions row under the chat's header sh
 
 ## In the MCP server
 
-The MCP server keeps the same version cards next to its canvas, with its last 20 versions. You can also ask the AI to undo; see [Use it from Claude Code](./claude-code.md).
+The MCP server keeps the same version cards next to its canvas, with its last 20 versions. You can also ask the AI to undo; see [MCP](./mcp-clients.md).

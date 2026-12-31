@@ -1,6 +1,7 @@
+// Modified for Chip AI Draw (2027). See MODIFICATIONS.md.
 /**
  * A queue for tool handlers: each call waits until the previous one ended.
- * A tool call the client cancelled while it waited (the MCP SDK aborts its
+ * A tool call the client cancelled while it waited (the stdio server aborts its
  * extra.signal, the handler's last argument) is skipped.
  */
 export function createExclusive() {

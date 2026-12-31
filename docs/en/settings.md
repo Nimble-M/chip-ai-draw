@@ -26,7 +26,7 @@ Open Settings from the chat panel. It has four tabs: General, Drawing, Models an
 
 The demo site comes with its own models, which need no API key and have a daily limit. To use another model, or to go past the limit, add a provider with your own API key:
 
-1. In the Models tab, choose a provider, such as OpenAI, Anthropic, Google, DeepSeek, Amazon Bedrock or Ollama. Get API key opens the page where the provider makes one.
+1. In the Models tab, choose a provider, such as OpenAI, Google, DeepSeek, Amazon Bedrock or Ollama. Get API key opens the page where the provider makes one.
 2. Enter the key. Some providers also take a base URL, for example a custom gateway or a local server.
 3. Add models: pick suggested ones, get the provider's full list, or type a model ID.
 4. Test sends each model a very short message to check that the key and the model work.

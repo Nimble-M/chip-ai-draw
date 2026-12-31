@@ -33,7 +33,7 @@ export const TEXTS: Record<Locale, GalleryPageTexts> = {
         ],
         h1: "Example diagrams and the prompts behind them",
         lede: "Each diagram here came from one prompt. Open one to see it larger, copy its prompt, or open the editor with the prompt already in the chat input and change it before you send it.",
-        note: "Every diagram was drawn by Claude Code through the MCP server, with the model named on its card. As the server asks it to, Claude Code looked at a screenshot of each result and fixed overlaps. The same prompt gives a somewhat different diagram each time, and other models draw in their own way.",
+        note: "The examples were drawn through MCP. Open a diagram to inspect the editable shapes and connectors.",
         tipsHeading: "Write your own prompt",
         tips: [
             {
@@ -75,7 +75,7 @@ export const TEXTS: Record<Locale, GalleryPageTexts> = {
         ],
         h1: "示例图库：每张图和它的提示词",
         lede: "这里的每张图都是根据一句提示词画出来的。点开一张可以放大查看；也可以复制它的提示词，或者打开编辑器，提示词会预先填好在聊天输入框里，您可以修改后再发送。",
-        note: "每张图都是 Claude Code 通过 MCP 服务器画的，用的模型写在卡片上。按照服务器的要求，Claude Code 看了每张图画出来的截图，并修正了重叠的地方。同一句提示词每次画出来的图都会有些不同，换用其他模型，画法也会不一样。",
+        note: "这些示例通过 MCP 绘制。打开图纸即可查看可编辑的图形和连接线。",
         tipsHeading: "自己写提示词",
         tips: [
             {
@@ -117,7 +117,7 @@ export const TEXTS: Record<Locale, GalleryPageTexts> = {
         ],
         h1: "サンプル図とそのプロンプト",
         lede: "ここにある図は、どれも 1 つのプロンプトから描かれました。図を開いて拡大したり、プロンプトをコピーしたりできます。エディタを開くと、そのプロンプトがチャットの入力欄に入った状態になるので、手を加えてから送信できます。",
-        note: "どの図も Claude Code が MCP サーバーを通して描きました。使ったモデルはカードに書いてあります。サーバーの指示に従って、Claude Code は描いた結果のスクリーンショットを確認し、重なりを直しています。同じプロンプトでも描くたびに少しずつ違う図になり、ほかのモデルでは描き方も変わります。",
+        note: "作例は MCP を通じて作成しました。図を開くと、編集できる図形やコネクタを確認できます。",
         tipsHeading: "自分でプロンプトを書く",
         tips: [
             {
@@ -159,7 +159,7 @@ export const TEXTS: Record<Locale, GalleryPageTexts> = {
         ],
         h1: "範例圖庫：每張圖和它的提示詞",
         lede: "這裡的每張圖都是根據一句提示詞畫出來的。點開一張可以放大查看；也可以複製它的提示詞，或者開啟編輯器，提示詞會預先填好在聊天輸入框裡，您可以修改後再送出。",
-        note: "每張圖都是 Claude Code 透過 MCP 伺服器畫的，用的模型寫在卡片上。依照伺服器的要求，Claude Code 看了每張圖畫出來的截圖，並修正了重疊的地方。同一句提示詞每次畫出來的圖都會有些不同，換用其他模型，畫法也會不一樣。",
+        note: "這些範例透過 MCP 繪製。開啟圖紙即可查看可編輯的圖形和連接線。",
         tipsHeading: "自己寫提示詞",
         tips: [
             {
