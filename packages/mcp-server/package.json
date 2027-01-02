@@ -54,7 +54,7 @@
     },
     "devDependencies": {
         "@modelcontextprotocol/sdk": "^1.31.0",
-        "@types/node": "^24.0.0",
+        "@types/node": "^26.6.12",
         "@types/pako": "^2.0.4",
         "tsx": "^4.19.0",
         "typescript": "^5",
